@@ -1,0 +1,212 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+
+import products from "../data/products";
+import vendors from "../data/vendors";
+
+import useCart from "../hooks/useCart";
+import useComparison from "../hooks/useComparison";
+import useOrders from "../hooks/useOrders";
+import useAuth from "../hooks/useAuth";
+
+import Card from "../components/ui/Card";
+import SummaryCard from "../components/SummaryCard";
+
+export default function Comparison() {
+  const navigate = useNavigate();
+
+  const { isProductManager } = useAuth();
+  const { cartItems, clearCart } = useCart();
+  const {
+    comparisonItems,
+    setComparisonItems,
+    selectVendor,
+    allVendorsSelected,
+    clearComparison,
+  } = useComparison();
+  const { createOrder } = useOrders();
+
+  // Restrict role
+  if (!isProductManager) {
+    return (
+      <Card>
+        <p className="text-sm text-gray-500">
+          Comparison page is available only for Product Manager.
+        </p>
+      </Card>
+    );
+  }
+
+  // ✅ FIX: Initialize only once (do not overwrite selections)
+  useEffect(() => {
+    if (cartItems.length === 0) return;
+
+    if (comparisonItems.length === 0) {
+      const items = cartItems.map((item) => ({
+        productId: item.productId,
+        quantity: item.quantity,
+        selectedVendorId: null,
+      }));
+
+      setComparisonItems(items);
+    }
+  }, [cartItems, comparisonItems.length, setComparisonItems]);
+
+  if (cartItems.length === 0) {
+    return (
+      <Card>
+        <p className="text-sm text-gray-500">
+          Your cart is empty. Please add products first.
+        </p>
+      </Card>
+    );
+  }
+
+  const handleVendorSelect = (productId, vendorId) => {
+    selectVendor(productId, vendorId);
+  };
+
+  const handleProceed = () => {
+    if (!allVendorsSelected()) return;
+
+    const orderItems = comparisonItems.map((item) => {
+      const vendor = vendors.find(
+        (v) => v.vendorId === item.selectedVendorId
+      );
+
+      return {
+        productId: item.productId,
+        vendorId: item.selectedVendorId,
+        quantity: item.quantity,
+        total: vendor.unitPrice * item.quantity,
+      };
+    });
+
+    createOrder(orderItems);
+
+    clearCart();
+    clearComparison();
+
+    navigate("/orders");
+  };
+
+  // Summary calculation
+  const summaryItems = comparisonItems
+    .filter((item) => item.selectedVendorId)
+    .map((item) => {
+      const product = products.find(
+        (p) => p.id === item.productId
+      );
+
+      const vendor = vendors.find(
+        (v) => v.vendorId === item.selectedVendorId
+      );
+
+      return {
+        id: item.productId,
+        name: product.name,
+        total: vendor.unitPrice * item.quantity,
+      };
+    });
+
+  const grandTotal = summaryItems.reduce(
+    (sum, item) => sum + item.total,
+    0
+  );
+
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold text-gray-800 mb-6">
+        Vendor Comparison
+      </h1>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* LEFT SIDE */}
+        <div className="lg:col-span-2 space-y-6">
+          {comparisonItems.map((item) => {
+            const product = products.find(
+              (p) => p.id === item.productId
+            );
+
+            const productVendors = vendors.filter(
+              (v) => v.productId === product.id
+            );
+
+            return (
+              <Card key={product.id}>
+                <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                  {product.name}
+                </h3>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-gray-600">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-left py-2">Select</th>
+                        <th className="text-left py-2">Vendor</th>
+                        <th className="text-left py-2">Unit Price</th>
+                        <th className="text-left py-2">Delivery</th>
+                        <th className="text-left py-2">Rating</th>
+                        <th className="text-left py-2">Warranty</th>
+                        <th className="text-left py-2">Stock</th>
+                        <th className="text-left py-2">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {productVendors.map((vendor) => {
+                        const isSelected =
+                          vendor.vendorId ===
+                          item.selectedVendorId;
+
+                        return (
+                          <tr
+                            key={vendor.vendorId}
+                            className={`border-b ${
+                              isSelected ? "bg-blue-50" : ""
+                            }`}
+                          >
+                            <td className="py-2">
+                              <input
+                                type="radio"
+                                checked={isSelected}
+                                onChange={() =>
+                                  handleVendorSelect(
+                                    product.id,
+                                    vendor.vendorId
+                                  )
+                                }
+                              />
+                            </td>
+                            <td>{vendor.vendorName}</td>
+                            <td>₹ {vendor.unitPrice}</td>
+                            <td>{vendor.deliveryDays} days</td>
+                            <td>{vendor.rating}</td>
+                            <td>{vendor.warrantyMonths} mo</td>
+                            <td>{vendor.stock}</td>
+                            <td>
+                              ₹{" "}
+                              {vendor.unitPrice *
+                                item.quantity}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+
+        {/* RIGHT SIDE */}
+        <SummaryCard
+          items={summaryItems}
+          total={grandTotal}
+          onProceed={handleProceed}
+          disabled={!allVendorsSelected()}
+        />
+      </div>
+    </div>
+  );
+}

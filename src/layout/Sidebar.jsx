@@ -1,0 +1,53 @@
+import { NavLink } from "react-router-dom";
+import {
+  Package,
+  GitCompare,
+  CheckCircle,
+  ClipboardList,
+} from "lucide-react";
+import useAuth from "../hooks/useAuth";
+
+export default function Sidebar() {
+  const { isProductManager, isApprover, isVendor } = useAuth();
+
+  const navClass = ({ isActive }) =>
+    isActive
+      ? "sidebar-link sidebar-link-active"
+      : "sidebar-link";
+
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-title">Procurement</div>
+
+      <nav className="space-y-2">
+        {isProductManager && (
+          <>
+            <NavLink to="/products" className={navClass}>
+              <Package size={18} />
+              Products
+            </NavLink>
+
+            <NavLink to="/comparison" className={navClass}>
+              <GitCompare size={18} />
+              Comparison
+            </NavLink>
+          </>
+        )}
+
+        {isApprover && (
+          <NavLink to="/approvals" className={navClass}>
+            <CheckCircle size={18} />
+            Approvals
+          </NavLink>
+        )}
+
+        {(isProductManager || isApprover || isVendor) && (
+          <NavLink to="/orders" className={navClass}>
+            <ClipboardList size={18} />
+            Orders Summary
+          </NavLink>
+        )}
+      </nav>
+    </aside>
+  );
+}

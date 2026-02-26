@@ -1,0 +1,47 @@
+import Card from "./ui/Card";
+import Badge from "./ui/Badge";
+import Button from "./ui/Button";
+import QuantitySelector from "./QuantitySelector";
+
+export default function ProductCard({
+  product,
+  quantity,
+  onIncrease,
+  onDecrease,
+  onAddToCart,
+  inCart,
+}) {
+  return (
+    <Card>
+      <div className="mb-4">
+        <img
+          src={product.image}
+          alt={product.name}
+          className="h-40 w-full object-cover rounded-lg mb-4"
+        />
+        <h3 className="text-lg font-semibold text-gray-800">
+          {product.name}
+        </h3>
+        <p className="text-sm text-gray-500 mb-3">
+          {product.description}
+        </p>
+        <Badge variant="blue">{product.category}</Badge>
+      </div>
+
+      <div className="flex items-center justify-between mt-4">
+        <QuantitySelector
+          quantity={quantity}
+          onIncrease={onIncrease}
+          onDecrease={onDecrease}
+        />
+
+        <Button
+          variant={inCart ? "danger" : "primary"}
+          onClick={onAddToCart}
+        >
+          {inCart ? "Remove" : "Add"}
+        </Button>
+      </div>
+    </Card>
+  );
+}
