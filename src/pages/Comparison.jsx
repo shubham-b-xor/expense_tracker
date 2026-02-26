@@ -87,10 +87,29 @@ export default function Comparison() {
         vendorId: item.selectedVendorId,
         quantity: item.quantity,
         total: vendor.unitPrice * item.quantity,
+        deliveryDays: vendor.deliveryDays,
       };
     });
 
-    createOrder(orderItems);
+    // ✅ Calculate max delivery days
+    const maxDeliveryDays = Math.max(
+      ...orderItems.map((item) => item.deliveryDays)
+    );
+
+    const expectedDeliveryDate = new Date();
+    expectedDeliveryDate.setDate(
+      expectedDeliveryDate.getDate() + maxDeliveryDays
+    );
+
+    // ✅ Dummy Destination (POC)
+    const dummyDestination = "Germany";
+
+    createOrder({
+      items: orderItems,
+      destination: dummyDestination,
+      expectedDeliveryDate: expectedDeliveryDate.toISOString(),
+    });
+
     clearCart();
     clearComparison();
     navigate("/orders");

@@ -123,25 +123,26 @@ export default function Approvals() {
                 </span>
               </div>
 
-              <div className="flex gap-4">
-                <Button
-                  variant="danger"
-                  onClick={() =>
-                    handleReject(order.id)
-                  }
-                >
-                  Reject
-                </Button>
+            <div className="flex gap-4">
+              <button
+                onClick={() => handleReject(order.id)}
+                className="px-4 py-2 text-sm font-medium rounded-lg 
+                          bg-red-50 text-red-600 border border-red-200
+                          hover:bg-red-100 transition"
+              >
+                Reject
+              </button>
 
-                <Button
-                  variant="success"
-                  onClick={() =>
-                    handleApprove(order.id)
-                  }
-                >
-                  Approve
-                </Button>
-              </div>
+              <button
+                onClick={() => handleApprove(order.id)}
+                className="px-4 py-2 text-sm font-medium rounded-lg 
+                          bg-green-50 text-green-600 border border-green-200
+                          hover:bg-green-100 transition"
+              >
+                Approve
+              </button>
+            </div>
+              
             </Card>
           );
         })}

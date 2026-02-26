@@ -96,6 +96,8 @@ export default function OrdersSummary() {
                   <th className="text-left py-3">
                     Total Amount
                   </th>
+                  <th className="text-left py-3">Expected Delivery</th>
+                  <th className="text-left py-3">Destination</th>
                 </tr>
               </thead>
               <tbody>
@@ -117,6 +119,11 @@ export default function OrdersSummary() {
                     <td className="font-medium text-gray-800">
                       ₹ {order.total}
                     </td>
+                    <td>
+                      {new Date(order.expectedDeliveryDate).toLocaleDateString()}
+                    </td>
+
+                    <td>{order.destination}</td>
                   </tr>
                 ))}
               </tbody>

@@ -17,7 +17,9 @@ function reducer(state, action) {
             id: Date.now(),
             status: "Pending",
             createdAt: new Date().toISOString(),
-            items: action.payload,
+            expectedDeliveryDate: action.payload.expectedDeliveryDate,
+            destination: action.payload.destination,
+            items: action.payload.items,
           },
         ],
       };
@@ -40,10 +42,10 @@ function reducer(state, action) {
 export function OrderProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const createOrder = (items) =>
+  const createOrder = (orderData) =>
     dispatch({
       type: "CREATE_ORDER",
-      payload: items,
+      payload: orderData,
     });
 
   const updateStatus = (orderId, status) =>

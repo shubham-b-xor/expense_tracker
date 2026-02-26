@@ -36,7 +36,7 @@ const products = [
     name: "Industrial Filter FX",
     description: "Multi-stage industrial filtration unit.",
     category: "Maintenance",
-    image: "https://industrialfilter.techno-filt.com/images/industrial-filter.png",
+    image: "https://th.bing.com/th/id/OIP._QXzdp0C6xWSmp1y8g147gHaGh?w=209&h=184&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
     basePrice: 22000,
   },
   {
