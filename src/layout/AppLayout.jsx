@@ -13,10 +13,10 @@ export default function AppLayout() {
       <CartProvider>
         <ComparisonProvider>
           <OrderProvider>
-            <div className="app-shell">
+            <div className="app-shell h-screen">
               <Sidebar />
 
-              <main className="main-content">
+              <main className="main-content overflow-y-auto h-screen">
                 <Header />
                 <div className="section-spacing">
                   <AppRoutes />

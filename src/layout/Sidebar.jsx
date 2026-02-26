@@ -16,7 +16,7 @@ export default function Sidebar() {
       : "sidebar-link";
 
   return (
-    <aside className="sidebar">
+    <aside className="sidebar sticky top-0 h-screen flex-shrink-0">
       <div className="sidebar-title">Procurement</div>
 
       <nav className="space-y-2">
