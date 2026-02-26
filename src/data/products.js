@@ -42,7 +42,7 @@ const products = [
   {
     id: 6,
     name: "Digital Pressure Gauge",
-    description: "High-accuracy digital pressure monitoring system.",
+    description: "Digital pressure monitoring system.",
     category: "Electronics",
     image: "https://th.bing.com/th/id/OIP.PLOROCpEyLoJcQV6uQ5KKgHaHa?w=178&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
     basePrice: 15000,
