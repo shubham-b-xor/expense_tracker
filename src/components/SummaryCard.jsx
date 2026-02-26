@@ -13,14 +13,28 @@ export default function SummaryCard({
         Order Summary
       </h3>
 
-      <div className="space-y-2 mb-4">
+      <div className="space-y-3 mb-4">
         {items.map((item) => (
           <div
             key={item.id}
-            className="flex justify-between text-sm text-gray-600"
+            className="text-sm text-gray-600"
           >
-            <span>{item.name}</span>
-            <span>₹ {item.total}</span>
+            <div className="flex justify-between">
+              <span className="font-medium">
+                {item.name}
+              </span>
+              <span>₹ {item.total}</span>
+            </div>
+
+            {/* ✅ Added Vendor Name */}
+            <div className="text-xs text-gray-500">
+              Vendor: {item.vendorName}
+            </div>
+
+            {/* ✅ Added Quantity */}
+            <div className="text-xs text-gray-500">
+              Quantity: {item.quantity}
+            </div>
           </div>
         ))}
       </div>

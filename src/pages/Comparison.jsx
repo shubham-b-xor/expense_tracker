@@ -21,12 +21,10 @@ export default function Comparison() {
     comparisonItems,
     setComparisonItems,
     selectVendor,
-    allVendorsSelected,
     clearComparison,
   } = useComparison();
   const { createOrder } = useOrders();
 
-  // Restrict role
   if (!isProductManager) {
     return (
       <Card>
@@ -37,7 +35,6 @@ export default function Comparison() {
     );
   }
 
-  // ✅ FIX: Initialize only once (do not overwrite selections)
   useEffect(() => {
     if (cartItems.length === 0) return;
 
@@ -66,6 +63,9 @@ export default function Comparison() {
     selectVendor(productId, vendorId);
   };
 
+  const allVendorsSelected = () =>
+    comparisonItems.every((item) => item.selectedVendorId);
+
   const handleProceed = () => {
     if (!allVendorsSelected()) return;
 
@@ -83,14 +83,12 @@ export default function Comparison() {
     });
 
     createOrder(orderItems);
-
     clearCart();
     clearComparison();
-
     navigate("/orders");
   };
 
-  // Summary calculation
+  // ✅ Updated Summary Data
   const summaryItems = comparisonItems
     .filter((item) => item.selectedVendorId)
     .map((item) => {
@@ -105,6 +103,8 @@ export default function Comparison() {
       return {
         id: item.productId,
         name: product.name,
+        vendorName: vendor.vendorName,
+        quantity: item.quantity,
         total: vendor.unitPrice * item.quantity,
       };
     });
@@ -145,11 +145,12 @@ export default function Comparison() {
                         <th className="text-left py-2">Select</th>
                         <th className="text-left py-2">Vendor</th>
                         <th className="text-left py-2">Unit Price</th>
+                        <th className="text-left py-2">Quantity</th> {/* ✅ Added */}
                         <th className="text-left py-2">Delivery</th>
                         <th className="text-left py-2">Rating</th>
                         <th className="text-left py-2">Warranty</th>
                         <th className="text-left py-2">Stock</th>
-                        <th className="text-left py-2">Total</th>
+                        {/* <th className="text-left py-2">Total</th> */}
                       </tr>
                     </thead>
                     <tbody>
@@ -179,15 +180,14 @@ export default function Comparison() {
                             </td>
                             <td>{vendor.vendorName}</td>
                             <td>₹ {vendor.unitPrice}</td>
+                            <td>{item.quantity}</td> {/* ✅ Added */}
                             <td>{vendor.deliveryDays} days</td>
                             <td>{vendor.rating}</td>
                             <td>{vendor.warrantyMonths} mo</td>
                             <td>{vendor.stock}</td>
-                            <td>
-                              ₹{" "}
-                              {vendor.unitPrice *
-                                item.quantity}
-                            </td>
+                            {/* <td>
+                              ₹ {vendor.unitPrice * item.quantity}
+                            </td> */}
                           </tr>
                         );
                       })}
