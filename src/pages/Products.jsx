@@ -22,6 +22,9 @@ export default function Products() {
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("price_low");
 
+  // ✅ NEW: Local quantity state (for products not yet added)
+  const [localQuantities, setLocalQuantities] = useState({});
+
   if (!isProductManager) {
     return (
       <Card>
@@ -38,20 +41,21 @@ export default function Products() {
     return ["All", ...unique];
   }, []);
 
+  // ✅ UPDATED: Handle direct quantity input
   const handleSetQuantity = (productId, value) => {
-  if (value < 1) return;
+    if (value < 1) return;
 
-  if (!isInCart(productId)) {
-    addToCart({
-      productId,
-      quantity: value,
-    });
-  } else {
-    updateQuantity(productId, value);
-  }
-};
+    if (isInCart(productId)) {
+      updateQuantity(productId, value);
+    } else {
+      setLocalQuantities((prev) => ({
+        ...prev,
+        [productId]: value,
+      }));
+    }
+  };
 
-  // Attach lowest vendor price to product
+  // Attach lowest vendor price
   const enrichedProducts = useMemo(() => {
     return products.map((product) => {
       const relatedVendors = vendors.filter(
@@ -71,58 +75,72 @@ export default function Products() {
 
   // Filtering + Sorting
   const filteredProducts = useMemo(() => {
-    let result = enrichedProducts;
+    let result = [...enrichedProducts];
 
-    // Search
     if (search) {
       result = result.filter((product) =>
         product.name.toLowerCase().includes(search.toLowerCase())
       );
     }
 
-    // Category filter
     if (category !== "All") {
       result = result.filter(
         (product) => product.category === category
       );
     }
 
-    // Sorting
     if (sort === "price_low") {
-      result = result.sort(
-        (a, b) => a.lowestPrice - b.lowestPrice
-      );
+      result.sort((a, b) => a.lowestPrice - b.lowestPrice);
     }
 
     if (sort === "price_high") {
-      result = result.sort(
-        (a, b) => b.lowestPrice - a.lowestPrice
-      );
+      result.sort((a, b) => b.lowestPrice - a.lowestPrice);
     }
 
-    return [...result];
+    return result;
   }, [search, category, sort, enrichedProducts]);
 
+  // ✅ UPDATED: Add/Remove logic
   const handleAddRemove = (product) => {
     if (isInCart(product.id)) {
       removeFromCart(product.id);
     } else {
       addToCart({
         productId: product.id,
-        quantity: 1,
+        quantity: localQuantities[product.id] || 1,
       });
     }
   };
 
+  // ✅ UPDATED: Increase
   const handleIncrease = (productId) => {
-    const current = getQuantity(productId);
-    updateQuantity(productId, current + 1);
+    if (isInCart(productId)) {
+      const current = getQuantity(productId);
+      updateQuantity(productId, current + 1);
+    } else {
+      const current = localQuantities[productId] || 1;
+      setLocalQuantities((prev) => ({
+        ...prev,
+        [productId]: current + 1,
+      }));
+    }
   };
 
+  // ✅ UPDATED: Decrease
   const handleDecrease = (productId) => {
-    const current = getQuantity(productId);
-    if (current > 1) {
-      updateQuantity(productId, current - 1);
+    if (isInCart(productId)) {
+      const current = getQuantity(productId);
+      if (current > 1) {
+        updateQuantity(productId, current - 1);
+      }
+    } else {
+      const current = localQuantities[productId] || 1;
+      if (current > 1) {
+        setLocalQuantities((prev) => ({
+          ...prev,
+          [productId]: current - 1,
+        }));
+      }
     }
   };
 
@@ -176,7 +194,11 @@ export default function Products() {
             <ProductCard
               key={product.id}
               product={product}
-              quantity={getQuantity(product.id) || 1}
+              quantity={
+                isInCart(product.id)
+                  ? getQuantity(product.id)
+                  : localQuantities[product.id] || 1
+              }
               inCart={isInCart(product.id)}
               onIncrease={() => handleIncrease(product.id)}
               onDecrease={() => handleDecrease(product.id)}
