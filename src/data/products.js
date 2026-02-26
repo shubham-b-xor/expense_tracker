@@ -4,7 +4,7 @@ const products = [
     name: "Industrial Pump A1",
     description: "High-efficiency centrifugal pump for fluid transfer.",
     category: "Mechanical",
-    image: "https://via.placeholder.com/300x200",
+    image: "https://a1compressorwarehouse.com/cdn/shop/articles/DALL_E_2024-12-22_18.07.47_-_A_detailed_and_realistic_image_of_a_high-tech_vacuum_pump_designed_for_industrial_use._The_vacuum_pump_is_sleek_and_compact_featuring_a_modern_metal.webp?v=1734909078&width=1100",
     basePrice: 125000,
   },
   {
@@ -12,7 +12,7 @@ const products = [
     name: "Control Valve X2",
     description: "Precision control valve for pressure regulation.",
     category: "Mechanical",
-    image: "https://via.placeholder.com/300x200",
+    image: "https://th.bing.com/th/id/OIP.pv_kzZ9w0Pes4lt63huPbgHaHa?w=193&h=193&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
     basePrice: 78000,
   },
   {
@@ -20,7 +20,7 @@ const products = [
     name: "Flow Sensor Pro",
     description: "Advanced digital flow sensor with IoT integration.",
     category: "Electronics",
-    image: "https://via.placeholder.com/300x200",
+    image: "https://th.bing.com/th/id/OIP.udwGTtSPWC0zVWHDJNStowHaHo?w=180&h=185&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
     basePrice: 45000,
   },
   {
@@ -28,7 +28,7 @@ const products = [
     name: "Hydraulic Actuator H5",
     description: "Heavy-duty hydraulic actuator for automation systems.",
     category: "Mechanical",
-    image: "https://via.placeholder.com/300x200",
+    image: "https://th.bing.com/th/id/OIP.CWzwai_9fltWdEfAo_w4-wHaEK?w=315&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
     basePrice: 98000,
   },
   {
@@ -36,7 +36,7 @@ const products = [
     name: "Industrial Filter FX",
     description: "Multi-stage industrial filtration unit.",
     category: "Maintenance",
-    image: "https://via.placeholder.com/300x200",
+    image: "https://th.bing.com/th/id/OIP.E_izAtVr2ZnuILF9LNAuLgHaHa?w=163&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
     basePrice: 22000,
   },
   {
@@ -44,7 +44,7 @@ const products = [
     name: "Digital Pressure Gauge",
     description: "High-accuracy digital pressure monitoring system.",
     category: "Electronics",
-    image: "https://via.placeholder.com/300x200",
+    image: "https://th.bing.com/th/id/OIP.PLOROCpEyLoJcQV6uQ5KKgHaHa?w=178&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
     basePrice: 15000,
   },
   {
@@ -52,7 +52,7 @@ const products = [
     name: "Motor Drive Unit MDX",
     description: "Variable frequency drive for motor control.",
     category: "Electronics",
-    image: "https://via.placeholder.com/300x200",
+    image: "https://th.bing.com/th/id/OIP.kvP00285Ggxz60Mh8v9IhAHaIw?w=153&h=181&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
     basePrice: 64000,
   },
   {
@@ -60,7 +60,7 @@ const products = [
     name: "Cooling System CS-9",
     description: "Industrial cooling system with smart temperature control.",
     category: "Maintenance",
-    image: "https://via.placeholder.com/300x200",
+    image: "https://th.bing.com/th/id/OIP.zhrryOpuMSQR03fCGMtSJwHaHa?w=167&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
     basePrice: 112000,
   },
   {
@@ -68,7 +68,7 @@ const products = [
     name: "Pipe Assembly Kit",
     description: "Complete stainless steel pipe assembly kit.",
     category: "Mechanical",
-    image: "https://via.placeholder.com/300x200",
+    image: "https://th.bing.com/th/id/OIP.6zxqPzm7i7s11v6oRxK7HgHaGf?w=216&h=190&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
     basePrice: 32000,
   },
 ];
