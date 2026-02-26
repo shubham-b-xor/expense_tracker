@@ -38,6 +38,19 @@ export default function Products() {
     return ["All", ...unique];
   }, []);
 
+  const handleSetQuantity = (productId, value) => {
+  if (value < 1) return;
+
+  if (!isInCart(productId)) {
+    addToCart({
+      productId,
+      quantity: value,
+    });
+  } else {
+    updateQuantity(productId, value);
+  }
+};
+
   // Attach lowest vendor price to product
   const enrichedProducts = useMemo(() => {
     return products.map((product) => {
@@ -167,6 +180,9 @@ export default function Products() {
               inCart={isInCart(product.id)}
               onIncrease={() => handleIncrease(product.id)}
               onDecrease={() => handleDecrease(product.id)}
+              onQuantityChange={(value) =>
+                handleSetQuantity(product.id, value)
+              }
               onAddToCart={() => handleAddRemove(product)}
             />
           ))}

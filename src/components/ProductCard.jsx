@@ -8,6 +8,7 @@ export default function ProductCard({
   quantity,
   onIncrease,
   onDecrease,
+  onQuantityChange,
   onAddToCart,
   inCart,
 }) {
@@ -33,6 +34,7 @@ export default function ProductCard({
           quantity={quantity}
           onIncrease={onIncrease}
           onDecrease={onDecrease}
+          onChange={onQuantityChange}
         />
 
         <Button
