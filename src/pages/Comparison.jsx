@@ -156,84 +156,88 @@ export default function Comparison() {
   );
 
   return (
-    <div>
-      <h1 className="text-2xl font-semibold text-gray-800 mb-6">
-        Vendor Comparison
-      </h1>
+  <div className="flex flex-col h-screen">
+    <h1 className="text-2xl font-semibold text-gray-800 mb-6">
+      Vendor Comparison
+    </h1>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          {comparisonItems.map((item) => {
-            const product = products.find(
-              (p) => p.id === item.productId
-            );
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-0">
+      
+      {/* ✅ Scroll ONLY here */}
+      <div className="lg:col-span-2 space-y-6 overflow-y-auto pr-2">
+        {comparisonItems.map((item) => {
+          const product = products.find(
+            (p) => p.id === item.productId
+          );
 
-            const productVendors = vendors.filter(
-              (v) => v.productId === product.id
-            );
+          const productVendors = vendors.filter(
+            (v) => v.productId === product.id
+          );
 
-            return (
-              <Card key={product.id}>
-                <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                  {product.name}
-                </h3>
+          return (
+            <Card key={product.id}>
+              <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                {product.name}
+              </h3>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-gray-600">
-                    <thead>
-                      <tr className="border-b">
-                        <th className="text-left py-2">Select</th>
-                        <th className="text-left py-2">Vendor</th>
-                        <th className="text-left py-2">Unit Price</th>
-                        <th className="text-left py-2">Quantity</th>
-                        <th className="text-left py-2">Delivery</th>
-                        <th className="text-left py-2">Rating</th>
-                        <th className="text-left py-2">Warranty</th>
-                        <th className="text-left py-2">Stock</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {productVendors.map((vendor) => {
-                        const isSelected =
-                          vendor.vendorId === item.selectedVendorId;
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-gray-600">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-2">Select</th>
+                      <th className="text-left py-2">Vendor</th>
+                      <th className="text-left py-2">Unit Price</th>
+                      <th className="text-left py-2">Quantity</th>
+                      <th className="text-left py-2">Delivery</th>
+                      <th className="text-left py-2">Rating</th>
+                      <th className="text-left py-2">Warranty</th>
+                      <th className="text-left py-2">Stock</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {productVendors.map((vendor) => {
+                      const isSelected =
+                        vendor.vendorId === item.selectedVendorId;
 
-                        return (
-                          <tr
-                            key={vendor.vendorId}
-                            className={`border-b ${
-                              isSelected ? "bg-blue-50" : ""
-                            }`}
-                          >
-                            <td className="py-2">
-                              <input
-                                type="radio"
-                                checked={isSelected}
-                                onChange={() =>
-                                  handleVendorSelect(
-                                    product.id,
-                                    vendor.vendorId
-                                  )
-                                }
-                              />
-                            </td>
-                            <td>{vendor.vendorName}</td>
-                            <td>$ {vendor.unitPrice}</td>
-                            <td>{item.quantity}</td>
-                            <td>{vendor.deliveryDays} days</td>
-                            <td>{vendor.rating}</td>
-                            <td>{vendor.warrantyMonths} mo</td>
-                            <td>{vendor.stock}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+                      return (
+                        <tr
+                          key={vendor.vendorId}
+                          className={`border-b ${
+                            isSelected ? "bg-blue-50" : ""
+                          }`}
+                        >
+                          <td className="py-2">
+                            <input
+                              type="radio"
+                              checked={isSelected}
+                              onChange={() =>
+                                handleVendorSelect(
+                                  product.id,
+                                  vendor.vendorId
+                                )
+                              }
+                            />
+                          </td>
+                          <td>{vendor.vendorName}</td>
+                          <td>$ {vendor.unitPrice}</td>
+                          <td>{item.quantity}</td>
+                          <td>{vendor.deliveryDays} days</td>
+                          <td>{vendor.rating}</td>
+                          <td>{vendor.warrantyMonths} mo</td>
+                          <td>{vendor.stock}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
 
+      {/* ✅ Summary NEVER scrolls */}
+      <div className="min-h-0">
         <SummaryCard
           items={summaryItems}
           total={grandTotal}
@@ -242,5 +246,6 @@ export default function Comparison() {
         />
       </div>
     </div>
-  );
+  </div>
+);
 }

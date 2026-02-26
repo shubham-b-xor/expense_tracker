@@ -144,44 +144,45 @@ export default function Products() {
     }
   };
 
-  return (
-    <div>
-      {/* Page Title */}
-      <h1 className="text-2xl font-semibold text-gray-800 mb-6">
-        Products
-      </h1>
+return (
+  <div className="flex flex-col h-screen">
+    {/* Header */}
+    <h1 className="text-2xl font-semibold text-gray-800 mb-6">
+      Products
+    </h1>
 
-      {/* Controls */}
-      <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
-        <div className="flex-1">
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products..."
-          />
-        </div>
-
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="border rounded-lg px-4 py-2 text-sm"
-        >
-          {categories.map((cat) => (
-            <option key={cat}>{cat}</option>
-          ))}
-        </select>
-
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          className="border rounded-lg px-4 py-2 text-sm"
-        >
-          <option value="price_low">Price Low → High</option>
-          <option value="price_high">Price High → Low</option>
-        </select>
+    {/* Controls (Fixed) */}
+    <div className="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+      <div className="flex-1">
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search products..."
+        />
       </div>
 
-      {/* Grid */}
+      <select
+        value={category}
+        onChange={(e) => setCategory(e.target.value)}
+        className="border rounded-lg px-4 py-2 text-sm"
+      >
+        {categories.map((cat) => (
+          <option key={cat}>{cat}</option>
+        ))}
+      </select>
+
+      <select
+        value={sort}
+        onChange={(e) => setSort(e.target.value)}
+        className="border rounded-lg px-4 py-2 text-sm"
+      >
+        <option value="price_low">Price Low → High</option>
+        <option value="price_high">Price High → Low</option>
+      </select>
+    </div>
+
+    {/* ✅ Scroll ONLY here */}
+    <div className="flex-1 min-h-0 overflow-y-auto">
       {filteredProducts.length === 0 ? (
         <Card>
           <p className="text-sm text-gray-500">
@@ -189,7 +190,7 @@ export default function Products() {
           </p>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pr-2">
           {filteredProducts.map((product) => (
             <ProductCard
               key={product.id}
@@ -211,5 +212,6 @@ export default function Products() {
         </div>
       )}
     </div>
-  );
+  </div>
+);
 }
