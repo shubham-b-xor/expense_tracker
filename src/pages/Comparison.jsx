@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify"; // ✅ added
 
 import products from "../data/products";
 import vendors from "../data/vendors";
@@ -35,7 +36,6 @@ export default function Comparison() {
     );
   }
 
-  // ✅ FIXED SYNC LOGIC
   useEffect(() => {
     if (cartItems.length === 0) {
       setComparisonItems([]);
@@ -67,7 +67,26 @@ export default function Comparison() {
     );
   }
 
+  // ✅ UPDATED LOGIC WITH TOAST
   const handleVendorSelect = (productId, vendorId) => {
+    const selectedItem = comparisonItems.find(
+      (item) => item.productId === productId
+    );
+
+    const selectedVendor = vendors.find(
+      (v) => v.vendorId === vendorId
+    );
+
+    if (!selectedItem || !selectedVendor) return;
+
+    // 🚫 Prevent selection if stock is less than required quantity
+    if (selectedVendor.stock < selectedItem.quantity) {
+      toast.error(
+        "Quantity Out Of Stock"
+      );
+      return;
+    }
+
     selectVendor(productId, vendorId);
   };
 
@@ -91,7 +110,6 @@ export default function Comparison() {
       };
     });
 
-    // ✅ Calculate max delivery days
     const maxDeliveryDays = Math.max(
       ...orderItems.map((item) => item.deliveryDays)
     );
@@ -101,12 +119,9 @@ export default function Comparison() {
       expectedDeliveryDate.getDate() + maxDeliveryDays
     );
 
-    // ✅ Dummy Destination (POC)
-    const dummyDestination = "Germany";
-
     createOrder({
       items: orderItems,
-      destination: dummyDestination,
+      destination: "Germany",
       expectedDeliveryDate: expectedDeliveryDate.toISOString(),
     });
 
@@ -202,7 +217,7 @@ export default function Comparison() {
                               />
                             </td>
                             <td>{vendor.vendorName}</td>
-                            <td>₹ {vendor.unitPrice}</td>
+                            <td>$ {vendor.unitPrice}</td>
                             <td>{item.quantity}</td>
                             <td>{vendor.deliveryDays} days</td>
                             <td>{vendor.rating}</td>

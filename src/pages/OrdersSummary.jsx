@@ -117,7 +117,7 @@ export default function OrdersSummary() {
                       />
                     </td>
                     <td className="font-medium text-gray-800">
-                      ₹ {order.total}
+                      $ {order.total}
                     </td>
                     <td>
                       {new Date(order.expectedDeliveryDate).toLocaleDateString()}
