@@ -18,7 +18,7 @@ export default function ProductCard({
         <img
           src={product.image}
           alt={product.name}
-          className="h-40 w-full object-cover rounded-lg mb-4"
+          className="h-40 w-full object-contain rounded-lg mb-4"
         />
         <h3 className="text-lg font-semibold text-gray-800">
           {product.name}

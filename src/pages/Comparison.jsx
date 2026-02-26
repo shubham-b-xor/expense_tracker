@@ -35,19 +35,27 @@ export default function Comparison() {
     );
   }
 
+  // ✅ FIXED SYNC LOGIC
   useEffect(() => {
-    if (cartItems.length === 0) return;
-
-    if (comparisonItems.length === 0) {
-      const items = cartItems.map((item) => ({
-        productId: item.productId,
-        quantity: item.quantity,
-        selectedVendorId: null,
-      }));
-
-      setComparisonItems(items);
+    if (cartItems.length === 0) {
+      setComparisonItems([]);
+      return;
     }
-  }, [cartItems, comparisonItems.length, setComparisonItems]);
+
+    const updatedItems = cartItems.map((cartItem) => {
+      const existing = comparisonItems.find(
+        (item) => item.productId === cartItem.productId
+      );
+
+      return {
+        productId: cartItem.productId,
+        quantity: cartItem.quantity,
+        selectedVendorId: existing?.selectedVendorId || null,
+      };
+    });
+
+    setComparisonItems(updatedItems);
+  }, [cartItems]);
 
   if (cartItems.length === 0) {
     return (
@@ -88,7 +96,6 @@ export default function Comparison() {
     navigate("/orders");
   };
 
-  // ✅ Updated Summary Data
   const summaryItems = comparisonItems
     .filter((item) => item.selectedVendorId)
     .map((item) => {
@@ -121,7 +128,6 @@ export default function Comparison() {
       </h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* LEFT SIDE */}
         <div className="lg:col-span-2 space-y-6">
           {comparisonItems.map((item) => {
             const product = products.find(
@@ -145,19 +151,17 @@ export default function Comparison() {
                         <th className="text-left py-2">Select</th>
                         <th className="text-left py-2">Vendor</th>
                         <th className="text-left py-2">Unit Price</th>
-                        <th className="text-left py-2">Quantity</th> {/* ✅ Added */}
+                        <th className="text-left py-2">Quantity</th>
                         <th className="text-left py-2">Delivery</th>
                         <th className="text-left py-2">Rating</th>
                         <th className="text-left py-2">Warranty</th>
                         <th className="text-left py-2">Stock</th>
-                        {/* <th className="text-left py-2">Total</th> */}
                       </tr>
                     </thead>
                     <tbody>
                       {productVendors.map((vendor) => {
                         const isSelected =
-                          vendor.vendorId ===
-                          item.selectedVendorId;
+                          vendor.vendorId === item.selectedVendorId;
 
                         return (
                           <tr
@@ -180,14 +184,11 @@ export default function Comparison() {
                             </td>
                             <td>{vendor.vendorName}</td>
                             <td>₹ {vendor.unitPrice}</td>
-                            <td>{item.quantity}</td> {/* ✅ Added */}
+                            <td>{item.quantity}</td>
                             <td>{vendor.deliveryDays} days</td>
                             <td>{vendor.rating}</td>
                             <td>{vendor.warrantyMonths} mo</td>
                             <td>{vendor.stock}</td>
-                            {/* <td>
-                              ₹ {vendor.unitPrice * item.quantity}
-                            </td> */}
                           </tr>
                         );
                       })}
@@ -199,7 +200,6 @@ export default function Comparison() {
           })}
         </div>
 
-        {/* RIGHT SIDE */}
         <SummaryCard
           items={summaryItems}
           total={grandTotal}

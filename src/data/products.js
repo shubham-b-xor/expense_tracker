@@ -4,7 +4,7 @@ const products = [
     name: "Industrial Pump A1",
     description: "High-efficiency centrifugal pump for fluid transfer.",
     category: "Mechanical",
-    image: "https://a1compressorwarehouse.com/cdn/shop/articles/DALL_E_2024-12-22_18.07.47_-_A_detailed_and_realistic_image_of_a_high-tech_vacuum_pump_designed_for_industrial_use._The_vacuum_pump_is_sleek_and_compact_featuring_a_modern_metal.webp?v=1734909078&width=1100",
+    image: "https://th.bing.com/th/id/R.84dbef34a68276b47bc5f8e562851073?rik=TzBDqSShWixNfw&riu=http%3a%2f%2frukmini1.flixcart.com%2fimage%2f300%2f300%2fk687wy80%2fwater-pump%2fa%2fx%2f8%2fself-priming-hi-flow-a-1-havells-original-imafzpshzxyvdk7n.jpeg&ehk=pig2JGsvoIgRfPh5qJJqapKDQGacha5r%2fbw1B8mU3T0%3d&risl=&pid=ImgRaw&r=0",
     basePrice: 125000,
   },
   {
@@ -36,7 +36,7 @@ const products = [
     name: "Industrial Filter FX",
     description: "Multi-stage industrial filtration unit.",
     category: "Maintenance",
-    image: "https://th.bing.com/th/id/OIP.E_izAtVr2ZnuILF9LNAuLgHaHa?w=163&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
+    image: "https://industrialfilter.techno-filt.com/images/industrial-filter.png",
     basePrice: 22000,
   },
   {
