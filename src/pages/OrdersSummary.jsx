@@ -187,7 +187,7 @@ export default function OrdersSummary() {
 
       {selectedOrder && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm p-4"
           onClick={() => setSelectedOrderId(null)}
         >
           <div

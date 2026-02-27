@@ -97,9 +97,21 @@ export default function CartDrawer({ isOpen, onClose }) {
                                 -
                             </button>
 
-                            <span className="text-sm font-medium w-6 text-center">
-                                {quantity}
-                            </span>
+                            <input
+                                type="text"
+                                min="1"
+                                value={quantity}
+                                onChange={(e) => {
+                                const nextQuantity = Number(e.target.value);
+                                if (
+                                    Number.isInteger(nextQuantity) &&
+                                    nextQuantity >= 1
+                                ) {
+                                    updateQuantity(item.productId, nextQuantity);
+                                }
+                                }}
+                                className="w-14 h-8 text-sm font-medium text-center border rounded-lg outline-none focus:ring-2 focus:ring-blue-200"
+                            />
 
                             <button
                                 className="w-8 h-8 flex items-center justify-center border rounded-lg hover:bg-gray-50 transition"
