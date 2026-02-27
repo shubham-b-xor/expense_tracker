@@ -29,7 +29,12 @@ function reducer(state, action) {
         ...state,
         orders: state.orders.map((order) =>
           order.id === action.payload.orderId
-            ? { ...order, status: action.payload.status }
+            ? {
+                ...order,
+                status: action.payload.status,
+                approverComment: action.payload.comment,
+                decisionAt: new Date().toISOString(),
+              }
             : order
         ),
       };
@@ -48,10 +53,10 @@ export function OrderProvider({ children }) {
       payload: orderData,
     });
 
-  const updateStatus = (orderId, status) =>
+  const updateStatus = (orderId, status, comment) =>
     dispatch({
       type: "UPDATE_STATUS",
-      payload: { orderId, status },
+      payload: { orderId, status, comment },
     });
 
   return (

@@ -1,3 +1,7 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { AlertTriangle } from "lucide-react";
 import products from "../data/products";
 import vendors from "../data/vendors";
 
@@ -5,11 +9,13 @@ import useOrders from "../hooks/useOrders";
 import useAuth from "../hooks/useAuth";
 
 import Card from "../components/ui/Card";
-import Button from "../components/ui/Button";
 
 export default function Approvals() {
+  const navigate = useNavigate();
   const { isApprover } = useAuth();
   const { orders, updateStatus } = useOrders();
+  const [commentsByOrder, setCommentsByOrder] = useState({});
+  const [rejectConfirmOrderId, setRejectConfirmOrderId] = useState(null);
 
   if (!isApprover) {
     return (
@@ -35,12 +41,37 @@ export default function Approvals() {
     );
   }
 
+  const handleCommentChange = (orderId, value) => {
+    setCommentsByOrder((prev) => ({
+      ...prev,
+      [orderId]: value,
+    }));
+  };
+
   const handleApprove = (orderId) => {
-    updateStatus(orderId, "Approved");
+    const comment = commentsByOrder[orderId]?.trim();
+    if (!comment) return;
+    updateStatus(orderId, "Approved", comment);
+    toast.success("Order is approved");
+    navigate("/orders");
   };
 
   const handleReject = (orderId) => {
-    updateStatus(orderId, "Rejected");
+    setRejectConfirmOrderId(orderId);
+  };
+
+  const handleConfirmReject = () => {
+    if (!rejectConfirmOrderId) return;
+    const comment = commentsByOrder[rejectConfirmOrderId]?.trim();
+    if (!comment) return;
+    updateStatus(rejectConfirmOrderId, "Rejected", comment);
+    setRejectConfirmOrderId(null);
+    toast.error("Order is rejected");
+    navigate("/orders");
+  };
+
+  const handleCancelReject = () => {
+    setRejectConfirmOrderId(null);
   };
 
   return (
@@ -70,6 +101,10 @@ export default function Approvals() {
           const grandTotal = enrichedItems.reduce(
             (sum, item) => sum + item.total,
             0
+          );
+
+          const hasComment = Boolean(
+            commentsByOrder[order.id]?.trim()
           );
 
           return (
@@ -107,7 +142,7 @@ export default function Approvals() {
                         </td>
                         <td>{item.vendorName}</td>
                         <td>{item.quantity}</td>
-                        <td>₹ {item.total}</td>
+                        <td>Rs. {item.total}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -119,34 +154,88 @@ export default function Approvals() {
                   Grand Total
                 </span>
                 <span className="font-semibold text-gray-800">
-                  ₹ {grandTotal}
+                  Rs. {grandTotal}
                 </span>
               </div>
 
-            <div className="flex gap-4">
-              <button
-                onClick={() => handleReject(order.id)}
-                className="px-4 py-2 text-sm font-medium rounded-lg 
-                          bg-red-50 text-red-600 border border-red-200
-                          hover:bg-red-100 transition"
-              >
-                Reject
-              </button>
+              <div className="mb-4">
+                <label
+                  htmlFor={`comment-${order.id}`}
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
+                  Approver Comment
+                </label>
+                <textarea
+                  id={`comment-${order.id}`}
+                  value={commentsByOrder[order.id] || ""}
+                  onChange={(e) =>
+                    handleCommentChange(order.id, e.target.value)
+                  }
+                  rows={3}
+                  placeholder="Mention why you are approving or rejecting this order..."
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
+                />
+              </div>
 
-              <button
-                onClick={() => handleApprove(order.id)}
-                className="px-4 py-2 text-sm font-medium rounded-lg 
-                          bg-green-50 text-green-600 border border-green-200
-                          hover:bg-green-100 transition"
-              >
-                Approve
-              </button>
-            </div>
-              
+              <div className="flex gap-4">
+                <button
+                  onClick={() => handleReject(order.id)}
+                  disabled={!hasComment}
+                  className="px-4 py-2 text-sm font-medium rounded-lg
+                            bg-red-50 text-red-600 border border-red-200
+                            hover:bg-red-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Reject
+                </button>
+
+                <button
+                  onClick={() => handleApprove(order.id)}
+                  disabled={!hasComment}
+                  className="px-4 py-2 text-sm font-medium rounded-lg
+                            bg-green-50 text-green-600 border border-green-200
+                            hover:bg-green-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Approve
+                </button>
+              </div>
             </Card>
           );
         })}
       </div>
+
+      {rejectConfirmOrderId && (
+        <div className="confirm-overlay">
+          <div className="confirm-modal">
+            <div className="confirm-icon">
+              <AlertTriangle size={20} />
+            </div>
+
+            <h3 className="confirm-title">
+              Reject this order?
+            </h3>
+            <p className="confirm-subtitle">
+              Are you sure you want to reject this order?
+            </p>
+
+            <div className="confirm-actions">
+              <button
+                type="button"
+                onClick={handleCancelReject}
+                className="confirm-btn confirm-btn-cancel"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmReject}
+                className="confirm-btn confirm-btn-danger"
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
