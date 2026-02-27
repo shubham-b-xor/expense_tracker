@@ -146,7 +146,7 @@ export default function Approvals() {
                         </td>
                         <td>{item.vendorName}</td>
                         <td>{item.quantity}</td>
-                        <td>Rs. {item.total}</td>
+                        <td>$ {item.total}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -158,7 +158,7 @@ export default function Approvals() {
                   Grand Total
                 </span>
                 <span className="font-semibold text-gray-800">
-                  Rs. {grandTotal}
+                  $ {grandTotal}
                 </span>
               </div>
 

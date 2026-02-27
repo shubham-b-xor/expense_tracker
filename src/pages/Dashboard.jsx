@@ -149,7 +149,7 @@ export default function Dashboard() {
             Total PO Value (Excl. Rejected)
           </p>
           <p className="text-2xl font-semibold text-gray-800 mt-2">
-            Rs. {summary.totalValue.toLocaleString()}
+            $ {summary.totalValue.toLocaleString()}
           </p>
         </Card>
         <Card>
@@ -157,7 +157,7 @@ export default function Dashboard() {
             Avg PO Value (Excl. Rejected)
           </p>
           <p className="text-2xl font-semibold text-gray-800 mt-2">
-            Rs. {summary.avgValue.toLocaleString()}
+            $ {summary.avgValue.toLocaleString()}
           </p>
         </Card>
         <Card>
@@ -165,7 +165,7 @@ export default function Dashboard() {
             Largest PO (Excl. Rejected)
           </p>
           <p className="text-2xl font-semibold text-gray-800 mt-2">
-            Rs. {summary.maxOrderValue.toLocaleString()}
+            $ {summary.maxOrderValue.toLocaleString()}
           </p>
         </Card>
       </div>
@@ -216,7 +216,7 @@ export default function Dashboard() {
 
         <Card>
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
-            Status Value (Rs.)
+            Status Value ($)
           </h3>
           <div className="space-y-4">
             {statusMetrics.map((item) => (
@@ -226,7 +226,7 @@ export default function Dashboard() {
                     {item.status}
                   </span>
                   <span className="text-gray-600">
-                    Rs. {item.totalValue.toLocaleString()}
+                    $ {item.totalValue.toLocaleString()}
                   </span>
                 </div>
                 <div className="h-3 w-full rounded-full bg-gray-100 overflow-hidden">
@@ -270,7 +270,7 @@ export default function Dashboard() {
                   <td className="py-3 font-medium">{item.category}</td>
                   <td>{item.orderLines}</td>
                   <td>{item.quantity}</td>
-                  <td>Rs. {item.totalValue.toLocaleString()}</td>
+                  <td>$ {item.totalValue.toLocaleString()}</td>
                   <td className="min-w-[260px]">
                     <div className="mb-1 flex items-center justify-between text-xs text-gray-600">
                       <span>

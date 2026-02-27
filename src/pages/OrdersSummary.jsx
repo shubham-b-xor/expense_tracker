@@ -230,7 +230,7 @@ export default function OrdersSummary() {
                   Total
                 </p>
                 <p className="mt-2 text-base font-semibold text-gray-800">
-                  Rs. {selectedOrder.total}
+                  $ {selectedOrder.total}
                 </p>
               </div>
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
@@ -383,7 +383,7 @@ export default function OrdersSummary() {
                           <td className="px-3 py-2">{item.productName}</td>
                           <td className="px-3 py-2">{item.vendorName}</td>
                           <td className="px-3 py-2">{item.quantity}</td>
-                          <td className="px-3 py-2">Rs. {item.total}</td>
+                          <td className="px-3 py-2">$ {item.total}</td>
                         </tr>
                       )
                     )}
