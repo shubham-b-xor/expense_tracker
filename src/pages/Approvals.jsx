@@ -27,9 +27,13 @@ export default function Approvals() {
     );
   }
 
-  const pendingOrders = orders.filter(
-    (order) => order.status === "Pending"
-  );
+  const pendingOrders = orders
+    .filter((order) => order.status === "Pending")
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() -
+        new Date(a.createdAt).getTime()
+    );
 
   if (pendingOrders.length === 0) {
     return (
@@ -80,7 +84,7 @@ export default function Approvals() {
         Pending Approvals
       </h1>
 
-      <div className="space-y-6">
+      <div className="max-h-[72vh] overflow-y-auto pr-2 space-y-6">
         {pendingOrders.map((order) => {
           const enrichedItems = order.items.map((item) => {
             const product = products.find(
