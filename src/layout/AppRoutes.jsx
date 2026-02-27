@@ -3,6 +3,7 @@ import Products from "../pages/Products";
 import Comparison from "../pages/Comparison";
 import Approvals from "../pages/Approvals";
 import OrdersSummary from "../pages/OrdersSummary";
+import Dashboard from "../pages/Dashboard";
 import ProtectedRoute from "./ProtectedRoute";
 
 function AppRoutes() {
@@ -36,11 +37,20 @@ function AppRoutes() {
       />
 
       <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute allowedRoles={["approver"]}>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
         path="/orders"
         element={<OrdersSummary />}
       />
 
-      <Route path="*" element={<OrdersSummary />} />
+      <Route path="*" element={<Dashboard />} />
     </Routes>
   );
 }

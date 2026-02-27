@@ -1,20 +1,27 @@
 import { createContext, useReducer } from "react";
+import seedOrders from "../data/orders";
 
 export const OrderContext = createContext();
 
 const initialState = {
-  orders: [],
+  orders: seedOrders,
 };
 
 function reducer(state, action) {
   switch (action.type) {
     case "CREATE_ORDER":
+      const maxExistingId = state.orders.reduce(
+        (max, order) =>
+          typeof order.id === "number" ? Math.max(max, order.id) : max,
+        9100
+      );
+
       return {
         ...state,
         orders: [
           ...state.orders,
           {
-            id: Date.now(),
+            id: maxExistingId + 1,
             status: "Pending",
             createdAt: new Date().toISOString(),
             expectedDeliveryDate: action.payload.expectedDeliveryDate,

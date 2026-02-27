@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import {
+  LayoutDashboard,
   Package,
   GitCompare,
   CheckCircle,
@@ -20,6 +21,13 @@ export default function Sidebar() {
       <div className="sidebar-title">Procurement</div>
 
       <nav className="space-y-2">
+        {isApprover && (
+          <NavLink to="/dashboard" className={navClass}>
+            <LayoutDashboard size={18} />
+            Dashboard
+          </NavLink>
+        )}
+
         {isProductManager && (
           <>
             <NavLink to="/products" className={navClass}>
