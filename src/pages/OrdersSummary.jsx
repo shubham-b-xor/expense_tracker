@@ -91,7 +91,7 @@ export default function OrdersSummary() {
   return (
     <div>
       <h1 className="text-2xl font-semibold text-gray-800 mb-6">
-        Orders Summary
+        Order Summary
       </h1>
 
       {/* Vendor Selector (Only for Vendor Role) */}

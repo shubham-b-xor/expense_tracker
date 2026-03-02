@@ -52,7 +52,7 @@ export default function Sidebar() {
         {(isProductManager || isApprover || isVendor) && (
           <NavLink to="/orders" className={navClass}>
             <ClipboardList size={18} />
-            Orders Summary
+            Order Summary
           </NavLink>
         )}
       </nav>
