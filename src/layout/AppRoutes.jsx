@@ -4,6 +4,7 @@ import Comparison from "../pages/Comparison";
 import Approvals from "../pages/Approvals";
 import OrdersSummary from "../pages/OrdersSummary";
 import Dashboard from "../pages/Dashboard";
+import Invoices from "../pages/Invoices";
 import ProtectedRoute from "./ProtectedRoute";
 
 function AppRoutes() {
@@ -41,6 +42,15 @@ function AppRoutes() {
         element={
           <ProtectedRoute allowedRoles={["approver"]}>
             <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/invoices"
+        element={
+          <ProtectedRoute allowedRoles={["approver"]}>
+            <Invoices />
           </ProtectedRoute>
         }
       />

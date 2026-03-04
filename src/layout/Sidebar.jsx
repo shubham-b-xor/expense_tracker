@@ -5,6 +5,7 @@ import {
   GitCompare,
   CheckCircle,
   ClipboardList,
+  ReceiptText,
 } from "lucide-react";
 import useAuth from "../hooks/useAuth";
 
@@ -46,6 +47,13 @@ export default function Sidebar() {
           <NavLink to="/approvals" className={navClass}>
             <CheckCircle size={18} />
             Approvals
+          </NavLink>
+        )}
+
+        {isApprover && (
+          <NavLink to="/invoices" className={navClass}>
+            <ReceiptText size={18} />
+            Invoices
           </NavLink>
         )}
 

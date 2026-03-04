@@ -22,34 +22,85 @@ export default function OrdersSummary() {
   const { orders } = useOrders();
   const { isVendor } = useAuth();
 
-  const [selectedVendorId, setSelectedVendorId] = useState(null);
+  const [vendorFilter, setVendorFilter] = useState(
+    isVendor ? "" : "All"
+  );
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
-  // Vendor role filtering
+  const vendorNameById = useMemo(
+    () =>
+      vendors.reduce((acc, vendor) => {
+        acc[vendor.vendorId] = vendor.vendorName;
+        return acc;
+      }, {}),
+    []
+  );
+
+  const vendorOptions = useMemo(
+    () => Array.from(new Set(vendors.map((v) => v.vendorName))),
+    []
+  );
+
+  const statusOptions = useMemo(
+    () => ["All", ...Array.from(new Set(orders.map((o) => o.status)))],
+    [orders]
+  );
+
+  // Filter by vendor, status and date range
   const filteredOrders = useMemo(() => {
-    if (!isVendor) return orders;
+    return orders.filter((order) => {
+      if (isVendor && !vendorFilter) return false;
 
-    if (!selectedVendorId) return [];
+      if (vendorFilter && vendorFilter !== "All") {
+        const hasVendor = order.items.some(
+          (item) => vendorNameById[item.vendorId] === vendorFilter
+        );
+        if (!hasVendor) return false;
+      }
 
-    return orders.filter((order) =>
-      order.items.some(
-        (item) => item.vendorId === Number(selectedVendorId)
-      )
-    );
-  }, [orders, isVendor, selectedVendorId]);
+      if (statusFilter !== "All" && order.status !== statusFilter) {
+        return false;
+      }
+
+      const createdDate = new Date(order.createdAt);
+      if (startDate && createdDate < new Date(startDate)) {
+        return false;
+      }
+      if (endDate && createdDate > new Date(`${endDate}T23:59:59`)) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [
+    orders,
+    isVendor,
+    vendorFilter,
+    statusFilter,
+    startDate,
+    endDate,
+    vendorNameById,
+  ]);
 
   // Calculate total per order
-  const enrichedOrders = filteredOrders.map((order) => {
-    const total = order.items.reduce(
-      (sum, item) => sum + item.total,
-      0
-    );
+  const enrichedOrders = useMemo(
+    () =>
+      filteredOrders.map((order) => {
+        const total = order.items.reduce(
+          (sum, item) => sum + item.total,
+          0
+        );
 
-    return {
-      ...order,
-      total,
-    };
-  });
+        return {
+          ...order,
+          total,
+        };
+      }),
+    [filteredOrders]
+  );
 
   const selectedOrder = enrichedOrders.find(
     (order) => order.id === selectedOrderId
@@ -94,36 +145,56 @@ export default function OrdersSummary() {
         Order Summary
       </h1>
 
-      {/* Vendor Selector (Only for Vendor Role) */}
-      {isVendor && (
-        <div className="mb-6">
+      <Card>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <select
-            value={selectedVendorId || ""}
-            onChange={(e) =>
-              setSelectedVendorId(e.target.value)
-            }
-            className="border rounded-lg px-4 py-2 text-sm"
+            className="border rounded-lg px-3 py-2 text-sm"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <option value="">Select Your Vendor</option>
-            {vendors
-              .filter(
-                (v, index, self) =>
-                  index ===
-                  self.findIndex(
-                    (t) => t.vendorName === v.vendorName
-                  )
-              )
-              .map((vendor) => (
-                <option
-                  key={vendor.vendorId}
-                  value={vendor.vendorId}
-                >
-                  {vendor.vendorName}
-                </option>
-              ))}
+            {statusOptions.map((status) => (
+              <option key={status} value={status}>
+                Status: {status}
+              </option>
+            ))}
           </select>
+
+          <select
+            className="border rounded-lg px-3 py-2 text-sm"
+            value={vendorFilter}
+            onChange={(e) =>
+              setVendorFilter(e.target.value)
+            }
+          >
+            {isVendor ? (
+              <option value="">Select Your Vendor</option>
+            ) : (
+              <option value="All">Vendor: All</option>
+            )}
+            {vendorOptions.map((name) => (
+              <option key={name} value={name}>
+                Vendor: {name}
+              </option>
+            ))}
+          </select>
+
+          <input
+            type="date"
+            className="border rounded-lg px-3 py-2 text-sm"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            max={endDate || undefined}
+          />
+
+          <input
+            type="date"
+            className="border rounded-lg px-3 py-2 text-sm"
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+            min={startDate || undefined}
+          />
         </div>
-      )}
+      </Card>
 
       {enrichedOrders.length === 0 ? (
         <Card>
