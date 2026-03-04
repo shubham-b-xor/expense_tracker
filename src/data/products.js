@@ -5,7 +5,7 @@ const products = [
     description: "High-efficiency centrifugal pump for fluid transfer.",
     category: "Mechanical",
     image: "https://th.bing.com/th/id/R.84dbef34a68276b47bc5f8e562851073?rik=TzBDqSShWixNfw&riu=http%3a%2f%2frukmini1.flixcart.com%2fimage%2f300%2f300%2fk687wy80%2fwater-pump%2fa%2fx%2f8%2fself-priming-hi-flow-a-1-havells-original-imafzpshzxyvdk7n.jpeg&ehk=pig2JGsvoIgRfPh5qJJqapKDQGacha5r%2fbw1B8mU3T0%3d&risl=&pid=ImgRaw&r=0",
-    basePrice: 125000,
+    basePrice: 125,
   },
   {
     id: 2,
@@ -13,7 +13,7 @@ const products = [
     description: "Precision control valve for pressure regulation.",
     category: "Mechanical",
     image: "https://th.bing.com/th/id/OIP.pv_kzZ9w0Pes4lt63huPbgHaHa?w=193&h=193&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
-    basePrice: 78000,
+    basePrice: 78,
   },
   {
     id: 3,
@@ -21,7 +21,7 @@ const products = [
     description: "Advanced digital flow sensor with IoT integration.",
     category: "Electronics",
     image: "https://th.bing.com/th/id/OIP.udwGTtSPWC0zVWHDJNStowHaHo?w=180&h=185&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
-    basePrice: 45000,
+    basePrice: 45,
   },
   {
     id: 4,
@@ -29,7 +29,7 @@ const products = [
     description: "Heavy-duty hydraulic actuator for automation systems.",
     category: "Mechanical",
     image: "https://th.bing.com/th/id/OIP.CWzwai_9fltWdEfAo_w4-wHaEK?w=315&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
-    basePrice: 98000,
+    basePrice: 98,
   },
   {
     id: 5,
@@ -37,7 +37,7 @@ const products = [
     description: "Multi-stage industrial filtration unit.",
     category: "Maintenance",
     image: "https://th.bing.com/th/id/OIP._QXzdp0C6xWSmp1y8g147gHaGh?w=209&h=184&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
-    basePrice: 22000,
+    basePrice: 22,
   },
   {
     id: 6,
@@ -45,7 +45,7 @@ const products = [
     description: "Digital pressure monitoring system.",
     category: "Electronics",
     image: "https://th.bing.com/th/id/OIP.PLOROCpEyLoJcQV6uQ5KKgHaHa?w=178&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
-    basePrice: 15000,
+    basePrice: 15,
   },
   {
     id: 7,
@@ -53,7 +53,7 @@ const products = [
     description: "Variable frequency drive for motor control.",
     category: "Electronics",
     image: "https://th.bing.com/th/id/OIP.kvP00285Ggxz60Mh8v9IhAHaIw?w=153&h=181&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
-    basePrice: 64000,
+    basePrice: 64,
   },
   {
     id: 8,
@@ -61,7 +61,7 @@ const products = [
     description: "Industrial cooling system with smart temperature control.",
     category: "Maintenance",
     image: "https://th.bing.com/th/id/OIP.zhrryOpuMSQR03fCGMtSJwHaHa?w=167&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
-    basePrice: 112000,
+    basePrice: 112,
   },
   {
     id: 9,
@@ -69,7 +69,7 @@ const products = [
     description: "Complete stainless steel pipe assembly kit.",
     category: "Mechanical",
     image: "https://th.bing.com/th/id/OIP.6zxqPzm7i7s11v6oRxK7HgHaGf?w=216&h=190&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
-    basePrice: 32000,
+    basePrice: 32,
   },
 ];
 

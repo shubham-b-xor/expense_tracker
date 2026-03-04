@@ -8,8 +8,8 @@ const orders = [
     approverComment: "Strategic pump replacement approved for Q1.",
     decisionAt: "2026-02-04T11:00:00Z",
     items: [
-      { productId: 1, vendorId: 101, quantity: 2, total: 244000 },
-      { productId: 6, vendorId: 601, quantity: 15, total: 217500 },
+      { productId: 1, vendorId: 101, quantity: 2, total: 244 },
+      { productId: 6, vendorId: 601, quantity: 15, total: 217 },
     ],
   },
   {
@@ -20,7 +20,7 @@ const orders = [
     destination: "India",
     approverComment: "Budget exceeded compared to approved benchmark.",
     decisionAt: "2026-02-06T10:15:00Z",
-    items: [{ productId: 8, vendorId: 801, quantity: 3, total: 327000 }],
+    items: [{ productId: 8, vendorId: 801, quantity: 3, total: 327 }],
   },
   {
     id: 9103,
@@ -29,8 +29,8 @@ const orders = [
     expectedDeliveryDate: "2026-02-18T00:00:00Z",
     destination: "USA",
     items: [
-      { productId: 2, vendorId: 201, quantity: 5, total: 380000 },
-      { productId: 5, vendorId: 501, quantity: 20, total: 420000 },
+      { productId: 2, vendorId: 201, quantity: 5, total: 380 },
+      { productId: 5, vendorId: 501, quantity: 20, total: 420 },
     ],
   },
   {
@@ -41,7 +41,7 @@ const orders = [
     destination: "France",
     approverComment: "Emergency instrumentation replacement completed.",
     decisionAt: "2026-02-07T18:00:00Z",
-    items: [{ productId: 3, vendorId: 301, quantity: 3, total: 132000 }],
+    items: [{ productId: 3, vendorId: 301, quantity: 3, total: 132 }],
   },
   {
     id: 9105,
@@ -52,9 +52,9 @@ const orders = [
     approverComment: "Core plant maintenance package approved.",
     decisionAt: "2026-02-11T09:00:00Z",
     items: [
-      { productId: 4, vendorId: 401, quantity: 4, total: 384000 },
-      { productId: 9, vendorId: 901, quantity: 16, total: 496000 },
-      { productId: 6, vendorId: 602, quantity: 25, total: 387500 },
+      { productId: 4, vendorId: 401, quantity: 4, total: 384 },
+      { productId: 9, vendorId: 901, quantity: 16, total: 496 },
+      { productId: 6, vendorId: 602, quantity: 25, total: 387 },
     ],
   },
   {
@@ -63,7 +63,7 @@ const orders = [
     status: "Pending",
     expectedDeliveryDate: "2026-02-23T00:00:00Z",
     destination: "Canada",
-    items: [{ productId: 7, vendorId: 702, quantity: 8, total: 520000 }],
+    items: [{ productId: 7, vendorId: 702, quantity: 8, total: 520 }],
   },
   {
     id: 9107,
@@ -73,7 +73,7 @@ const orders = [
     destination: "Singapore",
     approverComment: "Duplicate request, existing stock is sufficient.",
     decisionAt: "2026-02-13T15:20:00Z",
-    items: [{ productId: 5, vendorId: 503, quantity: 9, total: 207000 }],
+    items: [{ productId: 5, vendorId: 503, quantity: 9, total: 207 }],
   },
   {
     id: 9108,
@@ -84,9 +84,9 @@ const orders = [
     approverComment: "Approved for new production line setup.",
     decisionAt: "2026-02-14T12:00:00Z",
     items: [
-      { productId: 1, vendorId: 103, quantity: 1, total: 127000 },
-      { productId: 8, vendorId: 802, quantity: 2, total: 230000 },
-      { productId: 7, vendorId: 701, quantity: 6, total: 372000 },
+      { productId: 1, vendorId: 103, quantity: 1, total: 127 },
+      { productId: 8, vendorId: 802, quantity: 2, total: 230 },
+      { productId: 7, vendorId: 701, quantity: 6, total: 372 },
     ],
   },
   {
@@ -96,8 +96,8 @@ const orders = [
     expectedDeliveryDate: "2026-02-27T00:00:00Z",
     destination: "India",
     items: [
-      { productId: 3, vendorId: 302, quantity: 12, total: 546000 },
-      { productId: 9, vendorId: 902, quantity: 4, total: 130000 },
+      { productId: 3, vendorId: 302, quantity: 12, total: 546 },
+      { productId: 9, vendorId: 902, quantity: 4, total: 130 },
     ],
   },
   {
@@ -109,8 +109,8 @@ const orders = [
     approverComment: "Low-value replenishment cycle completed.",
     decisionAt: "2026-02-18T16:35:00Z",
     items: [
-      { productId: 6, vendorId: 601, quantity: 5, total: 72500 },
-      { productId: 2, vendorId: 203, quantity: 2, total: 155000 },
+      { productId: 6, vendorId: 601, quantity: 5, total: 72 },
+      { productId: 2, vendorId: 203, quantity: 2, total: 155 },
     ],
   },
   {
@@ -122,9 +122,9 @@ const orders = [
     approverComment: "Long lead hardware approved to avoid downtime.",
     decisionAt: "2026-02-21T10:10:00Z",
     items: [
-      { productId: 4, vendorId: 402, quantity: 7, total: 693000 },
-      { productId: 8, vendorId: 803, quantity: 5, total: 590000 },
-      { productId: 1, vendorId: 102, quantity: 3, total: 355500 },
+      { productId: 4, vendorId: 402, quantity: 7, total: 693 },
+      { productId: 8, vendorId: 803, quantity: 5, total: 590 },
+      { productId: 1, vendorId: 102, quantity: 3, total: 355 },
     ],
   },
   {
@@ -135,7 +135,7 @@ const orders = [
     destination: "Australia",
     approverComment: "Vendor risk score below compliance threshold.",
     decisionAt: "2026-02-23T13:25:00Z",
-    items: [{ productId: 7, vendorId: 703, quantity: 10, total: 670000 }],
+    items: [{ productId: 7, vendorId: 703, quantity: 10, total: 670 }],
   },
 ];
 

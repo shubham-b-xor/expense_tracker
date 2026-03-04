@@ -130,7 +130,7 @@ export default function Approvals() {
                       <th className="text-left py-2">Product</th>
                       <th className="text-left py-2">Vendor</th>
                       <th className="text-left py-2">Qty</th>
-                      <th className="text-left py-2">
+                      <th className="text-right py-2">
                         Unit Total
                       </th>
                     </tr>
@@ -146,18 +146,18 @@ export default function Approvals() {
                         </td>
                         <td>{item.vendorName}</td>
                         <td>{item.quantity}</td>
-                        <td>$ {item.total}</td>
+                        <td className="text-right">$ {item.total}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
 
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex justify-between w-full mb-4">
                 <span className="font-semibold text-gray-800">
                   Grand Total
                 </span>
-                <span className="font-semibold text-gray-800">
+                <span className="font-semibold text-gray-800 text-right">
                   $ {grandTotal}
                 </span>
               </div>
