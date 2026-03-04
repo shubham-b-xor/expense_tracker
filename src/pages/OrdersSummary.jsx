@@ -207,7 +207,7 @@ export default function OrdersSummary() {
           />
         </div>
       </Card>
-
+      <div className="h-4"></div>
       {enrichedOrders.length === 0 ? (
         <Card>
           <p className="text-sm text-gray-500">

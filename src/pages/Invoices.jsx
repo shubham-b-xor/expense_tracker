@@ -321,6 +321,8 @@ export default function Invoices() {
         </div>
       </Card>
 
+      <div className="h-4"></div> 
+
       <Card>
         <div className="overflow-x-auto">
           {/* vertical scrollbar for invoices table */}
