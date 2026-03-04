@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import products from "../data/products";
+import { fetchProducts } from "../services/api";
 import useCart from "../hooks/useCart";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
@@ -15,6 +15,22 @@ export default function CartDrawer({ isOpen, onClose }) {
   } = useCart();
 
   const [show, setShow] = useState(false);
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const data = await fetchProducts();
+        if (active) setProducts(data || []);
+      } catch {
+        // ignore drawer lookup failures, UI still works
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -66,6 +82,7 @@ export default function CartDrawer({ isOpen, onClose }) {
               cartItems.map((item) => {
                 const product = getProductDetails(item.productId);
                 const quantity = getQuantity(item.productId);
+                if (!product) return null;
 
                 return (
                     <Card key={item.productId}>

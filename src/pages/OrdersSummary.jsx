@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -9,27 +9,49 @@ import {
   XCircle,
 } from "lucide-react";
 
-import products from "../data/products";
-import vendors from "../data/vendors";
-
-import useOrders from "../hooks/useOrders";
 import useAuth from "../hooks/useAuth";
-
 import Card from "../components/ui/Card";
 import StatusBadge from "../components/StatusBadge";
+import LoadingOverlay from "../components/ui/LoadingOverlay";
+import { fetchOrders, fetchProducts, fetchVendors } from "../services/api";
 
 export default function OrdersSummary() {
-  const { orders } = useOrders();
   const { isVendor } = useAuth();
 
-  const [vendorFilter, setVendorFilter] = useState(
-    isVendor ? "" : "All"
-  );
+  const [orders, setOrders] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [vendors, setVendors] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const [vendorFilter, setVendorFilter] = useState(isVendor ? "" : "All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [orderQuery, setOrderQuery] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [selectedOrderId, setSelectedOrderId] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        setLoading(true);
+        const [ordersData, productsData, vendorsData] = await Promise.all([
+          fetchOrders(),
+          fetchProducts(),
+          fetchVendors(),
+        ]);
+        if (!active) return;
+        setOrders(ordersData || []);
+        setProducts(productsData || []);
+        setVendors(vendorsData || []);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const vendorNameById = useMemo(
     () =>
@@ -37,12 +59,12 @@ export default function OrdersSummary() {
         acc[vendor.vendorId] = vendor.vendorName;
         return acc;
       }, {}),
-    []
+    [vendors]
   );
 
   const vendorOptions = useMemo(
     () => Array.from(new Set(vendors.map((v) => v.vendorName))),
-    []
+    [vendors]
   );
 
   const statusOptions = useMemo(
@@ -50,14 +72,11 @@ export default function OrdersSummary() {
     [orders]
   );
 
-  // Filter by vendor, status and date range
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
       if (isVendor && !vendorFilter) return false;
 
-      if (orderQuery) {
-        if (!order.id.toString().includes(orderQuery)) return false;
-      }
+      if (orderQuery && !order.id.toString().includes(orderQuery)) return false;
 
       if (vendorFilter && vendorFilter !== "All") {
         const hasVendor = order.items.some(
@@ -66,50 +85,26 @@ export default function OrdersSummary() {
         if (!hasVendor) return false;
       }
 
-      if (statusFilter !== "All" && order.status !== statusFilter) {
-        return false;
-      }
+      if (statusFilter !== "All" && order.status !== statusFilter) return false;
 
       const createdDate = new Date(order.createdAt);
-      if (startDate && createdDate < new Date(startDate)) {
-        return false;
-      }
-      if (endDate && createdDate > new Date(`${endDate}T23:59:59`)) {
-        return false;
-      }
+      if (startDate && createdDate < new Date(startDate)) return false;
+      if (endDate && createdDate > new Date(`${endDate}T23:59:59`)) return false;
 
       return true;
     });
-  }, [
-    orders,
-    isVendor,
-    vendorFilter,
-    statusFilter,
-    startDate,
-    endDate,
-    vendorNameById,
-  ]);
+  }, [orders, isVendor, vendorFilter, statusFilter, orderQuery, startDate, endDate, vendorNameById]);
 
-  // Calculate total per order
   const enrichedOrders = useMemo(
     () =>
-      filteredOrders.map((order) => {
-        const total = order.items.reduce(
-          (sum, item) => sum + item.total,
-          0
-        );
-
-        return {
-          ...order,
-          total,
-        };
-      }),
+      filteredOrders.map((order) => ({
+        ...order,
+        total: order.items.reduce((sum, item) => sum + item.total, 0),
+      })),
     [filteredOrders]
   );
 
-  const selectedOrder = enrichedOrders.find(
-    (order) => order.id === selectedOrderId
-  );
+  const selectedOrder = enrichedOrders.find((order) => order.id === selectedOrderId);
 
   const getDeliveryStageIndex = (status) => {
     const normalized = String(status || "").toLowerCase();
@@ -130,12 +125,8 @@ export default function OrdersSummary() {
 
   const getOrderItemsForDetails = (order) =>
     order.items.map((item) => {
-      const product = products.find(
-        (p) => p.id === item.productId
-      );
-      const vendor = vendors.find(
-        (v) => v.vendorId === item.vendorId
-      );
+      const product = products.find((p) => p.id === item.productId);
+      const vendor = vendors.find((v) => v.vendorId === item.vendorId);
 
       return {
         ...item,
@@ -146,9 +137,8 @@ export default function OrdersSummary() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-gray-800 mb-6">
-        Order Summary
-      </h1>
+      {loading && <LoadingOverlay text="Loading orders..." />}
+      <h1 className="text-2xl font-semibold text-gray-800 mb-6">Order Summary</h1>
 
       <Card>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
@@ -174,15 +164,9 @@ export default function OrdersSummary() {
           <select
             className="border rounded-lg px-3 py-2 text-sm"
             value={vendorFilter}
-            onChange={(e) =>
-              setVendorFilter(e.target.value)
-            }
+            onChange={(e) => setVendorFilter(e.target.value)}
           >
-            {isVendor ? (
-              <option value="">Select Your Vendor</option>
-            ) : (
-              <option value="All">Vendor: All</option>
-            )}
+            {isVendor ? <option value="">Select Your Vendor</option> : <option value="All">Vendor: All</option>}
             {vendorOptions.map((name) => (
               <option key={name} value={name}>
                 Vendor: {name}
@@ -210,14 +194,11 @@ export default function OrdersSummary() {
       <div className="h-4"></div>
       {enrichedOrders.length === 0 ? (
         <Card>
-          <p className="text-sm text-gray-500">
-            No orders available.
-          </p>
+          <p className="text-sm text-gray-500">No orders available.</p>
         </Card>
       ) : (
         <Card>
           <div className="overflow-x-auto">
-            {/* container with max height and vertical scrolling */}
             <div className="max-h-[60vh] overflow-y-auto">
               <table className="w-full text-sm text-gray-600">
                 <thead>
@@ -225,9 +206,7 @@ export default function OrdersSummary() {
                     <th className="text-left py-3">Order ID</th>
                     <th className="text-left py-3">Created</th>
                     <th className="text-left py-3">Status</th>
-                    <th className="text-left py-3">
-                      Total Amount
-                    </th>
+                    <th className="text-left py-3">Total Amount</th>
                     <th className="text-left py-3">Expected Delivery</th>
                     <th className="text-left py-3">Destination</th>
                   </tr>
@@ -244,22 +223,12 @@ export default function OrdersSummary() {
                           #{order.id}
                         </button>
                       </td>
+                      <td>{new Date(order.createdAt).toLocaleDateString()}</td>
                       <td>
-                        {new Date(
-                          order.createdAt
-                        ).toLocaleDateString()}
+                        <StatusBadge status={order.status} />
                       </td>
-                      <td>
-                        <StatusBadge
-                          status={order.status}
-                        />
-                      </td>
-                      <td className="font-medium text-gray-800">
-                        $ {order.total}
-                      </td>
-                      <td>
-                        {new Date(order.expectedDeliveryDate).toLocaleDateString()}
-                      </td>
+                      <td className="font-medium text-gray-800">$ {order.total}</td>
+                      <td>{new Date(order.expectedDeliveryDate).toLocaleDateString()}</td>
 
                       <td>{order.destination}</td>
                     </tr>
@@ -282,15 +251,8 @@ export default function OrdersSummary() {
           >
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-xl font-semibold text-gray-800">
-                  Order Details #{selectedOrder.id}
-                </h2>
-                <p className="mt-1 text-sm text-gray-500">
-                  Created on{" "}
-                  {new Date(
-                    selectedOrder.createdAt
-                  ).toLocaleDateString()}
-                </p>
+                <h2 className="text-xl font-semibold text-gray-800">Order Details #{selectedOrder.id}</h2>
+                <p className="mt-1 text-sm text-gray-500">Created on {new Date(selectedOrder.createdAt).toLocaleDateString()}</p>
               </div>
               <button
                 type="button"
@@ -304,69 +266,44 @@ export default function OrdersSummary() {
 
             <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4">
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs uppercase tracking-wide text-gray-500">
-                  Status
-                </p>
+                <p className="text-xs uppercase tracking-wide text-gray-500">Status</p>
                 <div className="mt-2">
                   <StatusBadge status={selectedOrder.status} />
                 </div>
               </div>
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs uppercase tracking-wide text-gray-500">
-                  Total
-                </p>
-                <p className="mt-2 text-base font-semibold text-gray-800">
-                  $ {selectedOrder.total}
-                </p>
+                <p className="text-xs uppercase tracking-wide text-gray-500">Total</p>
+                <p className="mt-2 text-base font-semibold text-gray-800">$ {selectedOrder.total}</p>
               </div>
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs uppercase tracking-wide text-gray-500">
-                  Destination
-                </p>
-                <p className="mt-2 text-base font-semibold text-gray-800">
-                  {selectedOrder.destination || "-"}
-                </p>
+                <p className="text-xs uppercase tracking-wide text-gray-500">Destination</p>
+                <p className="mt-2 text-base font-semibold text-gray-800">{selectedOrder.destination || "-"}</p>
               </div>
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
-                <p className="text-xs uppercase tracking-wide text-gray-500">
-                  Expected Delivery
-                </p>
+                <p className="text-xs uppercase tracking-wide text-gray-500">Expected Delivery</p>
                 <p className="mt-2 text-base font-semibold text-gray-800">
-                  {selectedOrder.expectedDeliveryDate
-                    ? new Date(
-                        selectedOrder.expectedDeliveryDate
-                      ).toLocaleDateString()
-                    : "-"}
+                  {selectedOrder.expectedDeliveryDate ? new Date(selectedOrder.expectedDeliveryDate).toLocaleDateString() : "-"}
                 </p>
               </div>
             </div>
 
             <div className="mb-6">
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
-                Delivery Progress
-              </h3>
+              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Delivery Progress</h3>
               {selectedOrder.status === "Rejected" ? (
                 <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-red-700">
                   <XCircle size={18} />
-                  <span className="text-sm font-medium">
-                    Order was rejected. Delivery flow was stopped.
-                  </span>
+                  <span className="text-sm font-medium">Order was rejected. Delivery flow was stopped.</span>
                 </div>
               ) : (
                 <div>
                   <div className="space-y-3 md:hidden">
                     {deliveryStages.map((stage, index) => {
-                      const stageIndex = getDeliveryStageIndex(
-                        selectedOrder.status
-                      );
+                      const stageIndex = getDeliveryStageIndex(selectedOrder.status);
                       const isActive = index <= stageIndex;
                       const Icon = stage.Icon;
 
                       return (
-                        <div
-                          key={stage.label}
-                          className="flex items-center gap-3"
-                        >
+                        <div key={stage.label} className="flex items-center gap-3">
                           <div
                             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 ${
                               isActive
@@ -376,13 +313,7 @@ export default function OrdersSummary() {
                           >
                             <Icon size={18} />
                           </div>
-                          <p
-                            className={`text-sm font-semibold ${
-                              isActive
-                                ? "text-blue-800"
-                                : "text-gray-500"
-                            }`}
-                          >
+                          <p className={`text-sm font-semibold ${isActive ? "text-blue-800" : "text-gray-500"}`}>
                             {stage.label}
                           </p>
                         </div>
@@ -392,9 +323,7 @@ export default function OrdersSummary() {
 
                   <div className="hidden w-full md:grid md:grid-cols-[1fr_72px_1fr_72px_1fr_72px_1fr] md:items-start md:gap-0">
                     {deliveryStages.map((stage, index) => {
-                      const stageIndex = getDeliveryStageIndex(
-                        selectedOrder.status
-                      );
+                      const stageIndex = getDeliveryStageIndex(selectedOrder.status);
                       const isActive = index <= stageIndex;
                       const Icon = stage.Icon;
 
@@ -410,13 +339,7 @@ export default function OrdersSummary() {
                             >
                               <Icon size={18} />
                             </div>
-                            <p
-                              className={`mt-2 text-xs font-semibold ${
-                                isActive
-                                  ? "text-blue-800"
-                                  : "text-gray-500"
-                              }`}
-                            >
+                            <p className={`mt-2 text-xs font-semibold ${isActive ? "text-blue-800" : "text-gray-500"}`}>
                               {stage.label}
                             </p>
                           </div>
@@ -425,17 +348,13 @@ export default function OrdersSummary() {
                             <div className="relative h-12 -mx-1">
                               <span
                                 className={`absolute left-0 right-0 top-1/2 h-0.5 -translate-y-1/2 ${
-                                  index < stageIndex
-                                    ? "bg-blue-500"
-                                    : "bg-gray-300"
+                                  index < stageIndex ? "bg-blue-500" : "bg-gray-300"
                                 }`}
                               />
                               <ArrowRight
                                 size={16}
                                 className={`absolute right-[-2px] top-1/2 -translate-y-1/2 ${
-                                  index < stageIndex
-                                    ? "text-blue-600"
-                                    : "text-gray-300"
+                                  index < stageIndex ? "text-blue-600" : "text-gray-300"
                                 }`}
                               />
                             </div>
@@ -449,9 +368,7 @@ export default function OrdersSummary() {
             </div>
 
             <div className="mb-6">
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
-                Items
-              </h3>
+              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Items</h3>
               <div className="max-h-64 overflow-auto rounded-xl border border-gray-200">
                 <table className="w-full text-sm text-gray-700">
                   <thead className="bg-gray-50">
@@ -463,35 +380,24 @@ export default function OrdersSummary() {
                     </tr>
                   </thead>
                   <tbody>
-                    {getOrderItemsForDetails(selectedOrder).map(
-                      (item, idx) => (
-                        <tr key={idx} className="border-t">
-                          <td className="px-3 py-2">{item.productName}</td>
-                          <td className="px-3 py-2">{item.vendorName}</td>
-                          <td className="px-3 py-2">{item.quantity}</td>
-                          <td className="px-3 py-2">$ {item.total}</td>
-                        </tr>
-                      )
-                    )}
+                    {getOrderItemsForDetails(selectedOrder).map((item, idx) => (
+                      <tr key={idx} className="border-t">
+                        <td className="px-3 py-2">{item.productName}</td>
+                        <td className="px-3 py-2">{item.vendorName}</td>
+                        <td className="px-3 py-2">{item.quantity}</td>
+                        <td className="px-3 py-2">$ {item.total}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
             </div>
 
             <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-              <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
-                Approver Comment
-              </h3>
-              <p className="text-sm text-gray-700">
-                {selectedOrder.approverComment || "No comment provided."}
-              </p>
+              <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">Approver Comment</h3>
+              <p className="text-sm text-gray-700">{selectedOrder.approverComment || "No comment provided."}</p>
               {selectedOrder.decisionAt && (
-                <p className="mt-2 text-xs text-gray-500">
-                  Decision made on{" "}
-                  {new Date(
-                    selectedOrder.decisionAt
-                  ).toLocaleString()}
-                </p>
+                <p className="mt-2 text-xs text-gray-500">Decision made on {new Date(selectedOrder.decisionAt).toLocaleString()}</p>
               )}
             </div>
           </div>

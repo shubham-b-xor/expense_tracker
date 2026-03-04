@@ -7,10 +7,10 @@ import {
   Truck,
   Users,
 } from "lucide-react";
-import useOrders from "../hooks/useOrders";
-import products from "../data/products";
-import vendors from "../data/vendors";
+import { toast } from "react-toastify";
 import Card from "../components/ui/Card";
+import LoadingOverlay from "../components/ui/LoadingOverlay";
+import { fetchOrders, fetchProducts, fetchVendors } from "../services/api";
 
 const STATUS_COLORS = {
   Approved: "#16a34a",
@@ -77,7 +77,36 @@ const MONTH_OPTIONS = [
 ];
 
 export default function Dashboard() {
-  const { orders } = useOrders();
+  const [orders, setOrders] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [vendors, setVendors] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        setLoading(true);
+        const [ordersData, productsData, vendorsData] = await Promise.all([
+          fetchOrders(),
+          fetchProducts(),
+          fetchVendors(),
+        ]);
+        if (!active) return;
+        setOrders(ordersData || []);
+        setProducts(productsData || []);
+        setVendors(vendorsData || []);
+      } catch {
+        toast.error("Failed to load dashboard");
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const availableYears = useMemo(() => {
     const years = Array.from(
       new Set(
@@ -374,6 +403,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {loading && <LoadingOverlay text="Loading dashboard..." />}
       <div>
         <h1 className="text-2xl font-semibold text-gray-800">
           Dashboard
