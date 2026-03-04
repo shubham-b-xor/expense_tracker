@@ -48,6 +48,7 @@ export default function Invoices() {
   const { orders } = useOrders();
   const [statusFilter, setStatusFilter] = useState("All");
   const [vendorFilter, setVendorFilter] = useState("All");
+  const [invoiceQuery, setInvoiceQuery] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [selectedInvoice, setSelectedInvoice] = useState(null);
@@ -109,6 +110,11 @@ export default function Invoices() {
   const filteredInvoices = useMemo(() => {
     return invoices.filter((invoice) => {
       const date = new Date(invoice.invoiceDate);
+
+      if (invoiceQuery && !invoice.invoiceNumber.includes(invoiceQuery)) {
+        return false;
+      }
+
       const statusOk = statusFilter === "All" || invoice.status === statusFilter;
       const vendorOk = vendorFilter === "All" || invoice.vendorName === vendorFilter;
       const startOk = !startDate || date >= new Date(startDate);
@@ -116,7 +122,7 @@ export default function Invoices() {
 
       return statusOk && vendorOk && startOk && endOk;
     });
-  }, [invoices, statusFilter, vendorFilter, startDate, endDate]);
+  }, [invoices, statusFilter, vendorFilter, startDate, endDate, invoiceQuery]);
 
   const selectedVendorInfo = useMemo(() => {
     if (!selectedInvoice) return null;
@@ -259,13 +265,20 @@ export default function Invoices() {
   };
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-semibold text-gray-800">
+    <div>
+      <h1 className="text-2xl font-semibold text-gray-800 mb-6">
         Invoices
       </h1>
 
       <Card>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <input
+            type="text"
+            placeholder="Search Invoice #"
+            className="border rounded-lg px-3 py-2 text-sm"
+            value={invoiceQuery}
+            onChange={(e) => setInvoiceQuery(e.target.value)}
+          />
           <select
             className="border rounded-lg px-3 py-2 text-sm"
             value={statusFilter}
@@ -310,46 +323,49 @@ export default function Invoices() {
 
       <Card>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-gray-600">
-            <thead className="bg-gray-50">
-              <tr className="border-b">
-                <th className="text-left py-3 px-3">Invoice Number</th>
-                <th className="text-left py-3 px-3">Order ID</th>
-                <th className="text-left py-3 px-3">Vendor</th>
-                <th className="text-left py-3 px-3">Invoice Date</th>
-                <th className="text-left py-3 px-3">Total Amount</th>
-                <th className="text-left py-3 px-3">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredInvoices.map((invoice) => (
-                <tr key={invoice.invoiceNumber} className="border-b">
-                  <td className="py-3 px-3">
-                    <button
-                      type="button"
-                      className="font-semibold text-blue-700 hover:underline"
-                      onClick={() => setSelectedInvoice(invoice)}
-                    >
-                      {invoice.invoiceNumber}
-                    </button>
-                  </td>
-                  <td className="py-3 px-3">#{invoice.orderId}</td>
-                  <td className="py-3 px-3">{invoice.vendorName}</td>
-                  <td className="py-3 px-3">
-                    {new Date(invoice.invoiceDate).toLocaleDateString()}
-                  </td>
-                  <td className="py-3 px-3 font-medium text-gray-800">
-                    $ {invoice.totalAmount.toLocaleString()}
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_CLASS[invoice.status] || "bg-gray-100 text-gray-600 border border-gray-200"}`}>
-                      {invoice.status}
-                    </span>
-                  </td>
+          {/* vertical scrollbar for invoices table */}
+          <div className="max-h-[60vh] overflow-y-auto">
+            <table className="w-full text-sm text-gray-600">
+              <thead className="bg-gray-50">
+                <tr className="border-b">
+                  <th className="text-left py-3 px-3">Invoice Number</th>
+                  <th className="text-left py-3 px-3">Order ID</th>
+                  <th className="text-left py-3 px-3">Vendor</th>
+                  <th className="text-left py-3 px-3">Invoice Date</th>
+                  <th className="text-left py-3 px-3">Total Amount</th>
+                  <th className="text-left py-3 px-3">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filteredInvoices.map((invoice) => (
+                  <tr key={invoice.invoiceNumber} className="border-b">
+                    <td className="py-3 px-3">
+                      <button
+                        type="button"
+                        className="font-semibold text-blue-700 hover:underline"
+                        onClick={() => setSelectedInvoice(invoice)}
+                      >
+                        {invoice.invoiceNumber}
+                      </button>
+                    </td>
+                    <td className="py-3 px-3">#{invoice.orderId}</td>
+                    <td className="py-3 px-3">{invoice.vendorName}</td>
+                    <td className="py-3 px-3">
+                      {new Date(invoice.invoiceDate).toLocaleDateString()}
+                    </td>
+                    <td className="py-3 px-3 font-medium text-gray-800">
+                      $ {invoice.totalAmount.toLocaleString()}
+                    </td>
+                    <td className="py-3 px-3">
+                      <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_CLASS[invoice.status] || "bg-gray-100 text-gray-600 border border-gray-200"}`}>
+                        {invoice.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </Card>
 

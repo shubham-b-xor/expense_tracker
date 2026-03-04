@@ -26,6 +26,7 @@ export default function OrdersSummary() {
     isVendor ? "" : "All"
   );
   const [statusFilter, setStatusFilter] = useState("All");
+  const [orderQuery, setOrderQuery] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [selectedOrderId, setSelectedOrderId] = useState(null);
@@ -53,6 +54,10 @@ export default function OrdersSummary() {
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
       if (isVendor && !vendorFilter) return false;
+
+      if (orderQuery) {
+        if (!order.id.toString().includes(orderQuery)) return false;
+      }
 
       if (vendorFilter && vendorFilter !== "All") {
         const hasVendor = order.items.some(
@@ -146,7 +151,14 @@ export default function OrdersSummary() {
       </h1>
 
       <Card>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <input
+            type="text"
+            placeholder="Search Order #"
+            className="border rounded-lg px-3 py-2 text-sm"
+            value={orderQuery}
+            onChange={(e) => setOrderQuery(e.target.value)}
+          />
           <select
             className="border rounded-lg px-3 py-2 text-sm"
             value={statusFilter}
@@ -205,53 +217,56 @@ export default function OrdersSummary() {
       ) : (
         <Card>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-gray-600">
-              <thead>
-                <tr className="border-b">
-                  <th className="text-left py-3">Order ID</th>
-                  <th className="text-left py-3">Created</th>
-                  <th className="text-left py-3">Status</th>
-                  <th className="text-left py-3">
-                    Total Amount
-                  </th>
-                  <th className="text-left py-3">Expected Delivery</th>
-                  <th className="text-left py-3">Destination</th>
-                </tr>
-              </thead>
-              <tbody>
-                {enrichedOrders.map((order) => (
-                  <tr key={order.id} className="border-b">
-                    <td className="py-3">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedOrderId(order.id)}
-                        className="font-semibold text-blue-700 hover:text-blue-800 hover:underline"
-                      >
-                        #{order.id}
-                      </button>
-                    </td>
-                    <td>
-                      {new Date(
-                        order.createdAt
-                      ).toLocaleDateString()}
-                    </td>
-                    <td>
-                      <StatusBadge
-                        status={order.status}
-                      />
-                    </td>
-                    <td className="font-medium text-gray-800">
-                      $ {order.total}
-                    </td>
-                    <td>
-                      {new Date(order.expectedDeliveryDate).toLocaleDateString()}
-                    </td>
-
-                    <td>{order.destination}</td>
+            {/* container with max height and vertical scrolling */}
+            <div className="max-h-[60vh] overflow-y-auto">
+              <table className="w-full text-sm text-gray-600">
+                <thead>
+                  <tr className="border-b">
+                    <th className="text-left py-3">Order ID</th>
+                    <th className="text-left py-3">Created</th>
+                    <th className="text-left py-3">Status</th>
+                    <th className="text-left py-3">
+                      Total Amount
+                    </th>
+                    <th className="text-left py-3">Expected Delivery</th>
+                    <th className="text-left py-3">Destination</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {enrichedOrders.map((order) => (
+                    <tr key={order.id} className="border-b">
+                      <td className="py-3">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedOrderId(order.id)}
+                          className="font-semibold text-blue-700 hover:text-blue-800 hover:underline"
+                        >
+                          #{order.id}
+                        </button>
+                      </td>
+                      <td>
+                        {new Date(
+                          order.createdAt
+                        ).toLocaleDateString()}
+                      </td>
+                      <td>
+                        <StatusBadge
+                          status={order.status}
+                        />
+                      </td>
+                      <td className="font-medium text-gray-800">
+                        $ {order.total}
+                      </td>
+                      <td>
+                        {new Date(order.expectedDeliveryDate).toLocaleDateString()}
+                      </td>
+
+                      <td>{order.destination}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </Card>
       )}
