@@ -324,15 +324,15 @@ export default function Invoices() {
       {selectedInvoice &&
         createPortal(
           <div
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/35 backdrop-blur-md p-4"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/35 backdrop-blur-md p-2"
             onClick={() => setSelectedInvoice(null)}
           >
             <div
-              className="w-full max-w-5xl rounded-2xl border border-gray-200 bg-white p-0 shadow-2xl max-h-[92vh] overflow-y-auto"
+              className="w-full max-w-5xl rounded-2xl border border-gray-200 bg-white p-0 shadow-2xl max-h-[95vh] overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-gray-50 px-6 py-4">
-                <h2 className="text-2xl font-semibold text-gray-800">Invoice Details</h2>
+              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-gray-50 px-5 py-3">
+                <h2 className="text-xl font-semibold text-gray-800">Invoice Details</h2>
                 <button
                   type="button"
                   onClick={() => setSelectedInvoice(null)}
@@ -342,15 +342,15 @@ export default function Invoices() {
                 </button>
               </div>
 
-              <div className="p-6 space-y-4">
+              <div className="p-4 space-y-3 overflow-y-auto max-h-[calc(95vh-64px)]">
                 <div className="rounded-xl border border-gray-200 overflow-hidden">
-                  <div className="flex items-center justify-between bg-gray-50 px-4 py-3 border-b">
-                    <p className="text-lg font-semibold text-gray-800">Invoice # {selectedInvoice.invoiceNumber}</p>
+                  <div className="flex items-center justify-between bg-gray-50 px-3 py-2 border-b">
+                    <p className="text-base font-semibold text-gray-800">Invoice # {selectedInvoice.invoiceNumber}</p>
                     <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_CLASS[selectedInvoice.status] || "bg-gray-100 text-gray-600 border border-gray-200"}`}>
                       {selectedInvoice.status}
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 p-3">
                     <div>
                       <p className="text-xs text-gray-500">Invoice Date</p>
                       <p className="text-sm font-semibold text-gray-700 mt-1">{new Date(selectedInvoice.invoiceDate).toLocaleDateString()}</p>
@@ -366,58 +366,58 @@ export default function Invoices() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="rounded-xl border border-gray-200 overflow-hidden">
-                    <div className="bg-gray-50 border-b px-4 py-2">
+                    <div className="bg-gray-50 border-b px-3 py-2">
                       <h3 className="text-sm font-semibold text-gray-800">Billed To</h3>
                     </div>
-                    <div className="p-4">
+                    <div className="p-3">
                       <p className="text-sm font-semibold text-gray-700">{COMPANY_INFO.name}</p>
                       <p className="text-sm text-gray-600 mt-1">{COMPANY_INFO.addressLine1}</p>
                       <p className="text-sm text-gray-600">{COMPANY_INFO.addressLine2}</p>
-                      <p className="text-sm text-blue-600 mt-3">{COMPANY_INFO.email}</p>
+                      <p className="text-sm text-blue-600 mt-2">{COMPANY_INFO.email}</p>
                     </div>
                   </div>
                   <div className="rounded-xl border border-gray-200 overflow-hidden">
-                    <div className="bg-gray-50 border-b px-4 py-2">
+                    <div className="bg-gray-50 border-b px-3 py-2">
                       <h3 className="text-sm font-semibold text-gray-800">Vendor</h3>
                     </div>
-                    <div className="p-4">
+                    <div className="p-3">
                       <p className="text-sm font-semibold text-gray-700">{selectedInvoice.vendorName}</p>
                       <p className="text-sm text-gray-600 mt-1">{selectedVendorInfo?.addressLine1}</p>
                       <p className="text-sm text-gray-600">{selectedVendorInfo?.addressLine2}</p>
-                      <p className="text-sm text-blue-600 mt-3">{selectedVendorInfo?.email}</p>
+                      <p className="text-sm text-blue-600 mt-2">{selectedVendorInfo?.email}</p>
                     </div>
                   </div>
                 </div>
 
                 <div className="rounded-xl border border-gray-200 overflow-hidden">
-                  <div className="px-4 py-3 border-b bg-gray-50">
+                  <div className="px-3 py-2 border-b bg-gray-50">
                     <h3 className="text-sm font-semibold text-gray-800">Invoice Items</h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm text-gray-700">
                       <thead>
                         <tr className="border-b bg-gray-50">
-                          <th className="text-left px-4 py-2">Description</th>
-                          <th className="text-left px-4 py-2">Quantity</th>
-                          <th className="text-left px-4 py-2">Unit Price</th>
-                          <th className="text-left px-4 py-2">Total</th>
+                          <th className="text-left px-3 py-1.5">Description</th>
+                          <th className="text-left px-3 py-1.5">Quantity</th>
+                          <th className="text-left px-3 py-1.5">Unit Price</th>
+                          <th className="text-left px-3 py-1.5">Total</th>
                         </tr>
                       </thead>
                       <tbody>
                         {selectedInvoice.items.map((item, index) => (
                           <tr key={index} className="border-b">
-                            <td className="px-4 py-2">{item.productName}</td>
-                            <td className="px-4 py-2">{item.quantity}</td>
-                            <td className="px-4 py-2">$ {item.unitPrice.toFixed(2)}</td>
-                            <td className="px-4 py-2">$ {item.total.toFixed(2)}</td>
+                            <td className="px-3 py-1.5">{item.productName}</td>
+                            <td className="px-3 py-1.5">{item.quantity}</td>
+                            <td className="px-3 py-1.5">$ {item.unitPrice.toFixed(2)}</td>
+                            <td className="px-3 py-1.5">$ {item.total.toFixed(2)}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                  <div className="p-4 bg-gray-50 border-t">
+                  <div className="p-3 bg-gray-50 border-t">
                     {(() => {
                       const subtotal = selectedInvoice.totalAmount;
                       const tax = Math.round(subtotal * 0.08 * 100) / 100;
@@ -443,10 +443,10 @@ export default function Invoices() {
                 </div>
 
                 <div className="rounded-xl border border-gray-200 overflow-hidden">
-                  <div className="bg-gray-50 border-b px-4 py-2">
+                  <div className="bg-gray-50 border-b px-3 py-2">
                     <h3 className="text-sm font-semibold text-gray-800">Payment Information</h3>
                   </div>
-                  <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                  <div className="p-3 grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">
                     <div className="flex justify-between md:block">
                       <span className="text-gray-500">Payment Method</span>
                       <p className="font-semibold text-gray-700 mt-1">Bank Transfer</p>
@@ -462,7 +462,7 @@ export default function Invoices() {
                   </div>
                 </div>
 
-                <div className="flex gap-3 justify-end pt-2">
+                <div className="flex gap-3 justify-end pt-1">
                   <button
                     type="button"
                     onClick={() => handleDownload(selectedInvoice)}
