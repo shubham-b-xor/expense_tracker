@@ -35,8 +35,14 @@ export default function OrdersSummary() {
     (async () => {
       try {
         setLoading(true);
+        // build query params for the API; vendorFilter is included when set
+        const params = {};
+        if (vendorFilter && vendorFilter !== "All") {
+          params.vendor = vendorFilter;
+        }
+
         const [ordersData, productsData, vendorsData] = await Promise.all([
-          fetchOrders(),
+          fetchOrders(params),
           fetchProducts(),
           fetchVendors(),
         ]);
@@ -51,7 +57,8 @@ export default function OrdersSummary() {
     return () => {
       active = false;
     };
-  }, []);
+  // re-run when vendor role or filter changes so we fetch appropriate data again
+  }, [isVendor, vendorFilter]);
 
   const vendorNameById = useMemo(
     () =>
@@ -74,8 +81,6 @@ export default function OrdersSummary() {
 
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
-      if (isVendor && !vendorFilter) return false;
-
       if (orderQuery && !order.id.toString().includes(orderQuery)) return false;
 
       if (vendorFilter && vendorFilter !== "All") {
@@ -93,7 +98,7 @@ export default function OrdersSummary() {
 
       return true;
     });
-  }, [orders, isVendor, vendorFilter, statusFilter, orderQuery, startDate, endDate, vendorNameById]);
+  }, [orders, vendorFilter, statusFilter, orderQuery, startDate, endDate, vendorNameById]);
 
   const enrichedOrders = useMemo(
     () =>
