@@ -90,6 +90,15 @@ export default function Invoices() {
     return vendorProfile(selectedInvoice);
   }, [selectedInvoice]);
 
+  // compute invoice totals for popup display
+  const invoiceTotals = useMemo(() => {
+    if (!selectedInvoice) return { subtotal: 0, tax: 0, total: 0 };
+    const subtotal = selectedInvoice.totalAmount || 0;
+    const tax = Math.round(subtotal * 0.08 * 100) / 100;
+    const total = subtotal + tax;
+    return { subtotal, tax, total };
+  }, [selectedInvoice]);
+
   const handleDownload = (invoice) => {
     const tax = Math.round(invoice.totalAmount * 0.08 * 100) / 100;
     const totalDue = invoice.totalAmount + tax;
@@ -162,13 +171,20 @@ export default function Invoices() {
     doc.setTextColor(31, 41, 55);
     y += 128;
 
-    doc.roundedRect(left, y, right - left, 220, 6, 6, "S");
+    // calculate box height based on number of items + room for totals
+    const itemRowHeight = 24;
+    const totalsSectionHeight = 70;
+    const titleHeight = 34;
+    const headerHeight = 26;
+    const boxHeight = titleHeight + headerHeight + invoice.items.length * itemRowHeight + totalsSectionHeight;
+
+    doc.roundedRect(left, y, right - left, boxHeight, 6, 6, "S");
     doc.setFillColor(249, 250, 251);
     doc.rect(left, y, right - left, 24, "F");
     doc.setFont("helvetica", "bold");
     doc.setFontSize(11);
     doc.text("Invoice Items", left + 10, y + 16);
-    y += 34;
+    y += titleHeight;
 
     doc.setFillColor(249, 250, 251);
     doc.rect(left, y, right - left, 20, "F");
@@ -177,7 +193,7 @@ export default function Invoices() {
     doc.text("Quantity", left + 260, y + 14);
     doc.text("Unit Price", left + 340, y + 14);
     doc.text("Total", left + 430, y + 14);
-    y += 26;
+    y += headerHeight;
 
     doc.setFont("helvetica", "normal");
     invoice.items.forEach((item) => {
@@ -187,22 +203,35 @@ export default function Invoices() {
       doc.text(String(item.quantity), left + 270, y + 8);
       doc.text(fmt(item.unitPrice), left + 340, y + 8);
       doc.text(fmt(item.total), left + 430, y + 8);
-      y += 24;
+      y += itemRowHeight;
     });
 
-    const totalsY = y + 10;
-    const labelX = right - 230;
-    const valueX = right - 16;
+    // add grey background for totals area under the unit/total columns
+    // start exactly where item rows end, give a little top/bottom padding
+    const totalsTop = y;
+    const totalsHeightDraw = totalsSectionHeight; // already includes padding
+    const bgLeft = left + 320 - 10; // start a bit left of unitX
+    const bgWidth = (left + 470 + 10) - bgLeft; // extend past totX for padding
+    doc.setFillColor(249, 250, 251);
+    doc.rect(bgLeft, totalsTop, bgWidth, totalsHeightDraw, "F");
+
+    // position for the first totals line, with top padding
+    const totalsY = y + 18;
+    // use fixed columns but move labels a bit left to avoid crowding
+    const qtyX = left + 270;
+    const unitX = left + 340; // align labels under Unit Price header
+    const totX = left + 470; // push values further right
+
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
-    doc.text("Subtotal:", labelX, totalsY);
-    doc.text(fmt(invoice.totalAmount), valueX, totalsY, { align: "right" });
-    doc.text("Tax (8%):", labelX, totalsY + 18);
-    doc.text(fmt(tax), valueX, totalsY + 18, { align: "right" });
+    doc.text("Subtotal:", unitX, totalsY);
+    doc.text(fmt(invoice.totalAmount), totX, totalsY, { align: "right" });
+    doc.text("Tax (8%):", unitX, totalsY + 18);
+    doc.text(fmt(tax), totX, totalsY + 18, { align: "right" });
     doc.setFont("helvetica", "bold");
     doc.setFontSize(11);
-    doc.text("Total Amount Due:", labelX, totalsY + 42);
-    doc.text(fmt(totalDue), valueX, totalsY + 42, { align: "right" });
+    doc.text("Total Amount: ", unitX, totalsY + 42);
+    doc.text(fmt(totalDue), totX, totalsY + 42, { align: "right" });
     y = totalsY + 60;
 
     doc.roundedRect(left, y, right - left, 86, 6, 6, "S");
@@ -396,49 +425,46 @@ export default function Invoices() {
                     <h3 className="text-sm font-semibold text-gray-800">Invoice Items</h3>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-gray-700">
+                    <table className="w-full text-sm text-gray-700 table-fixed">
                       <thead>
                         <tr className="border-b bg-gray-50">
-                          <th className="text-left px-3 py-1.5">Description</th>
-                          <th className="text-left px-3 py-1.5">Quantity</th>
-                          <th className="text-left px-3 py-1.5">Unit Price</th>
-                          <th className="text-left px-3 py-1.5">Total</th>
+                          <th className="text-left px-3 py-1.5 w-1/5">Description</th>
+                          <th className="text-right px-3 py-1.5 w-1/5">Quantity</th>
+                          <th className="text-right px-3 py-1.5 w-1/5">Unit Price</th>
+                          <th className="text-right px-3 py-1.5 w-1/5">Total</th>
                         </tr>
                       </thead>
                       <tbody>
                         {selectedInvoice.items.map((item, index) => (
                           <tr key={index} className="border-b">
-                            <td className="px-3 py-1.5">{item.productName}</td>
-                            <td className="px-3 py-1.5">{item.quantity}</td>
-                            <td className="px-3 py-1.5">$ {item.unitPrice.toFixed(2)}</td>
-                            <td className="px-3 py-1.5">$ {item.total.toFixed(2)}</td>
+                            <td className="px-3 py-1.5 w-2/5">{item.productName}</td>
+                            <td className="px-3 py-1.5 text-right w-1/5">{item.quantity}</td>
+                            <td className="px-3 py-1.5 text-right w-1/5">$ {item.unitPrice.toFixed(2)}</td>
+                            <td className="px-3 py-1.5 text-right w-1/5">$ {item.total.toFixed(2)}</td>
                           </tr>
                         ))}
                       </tbody>
+                      <tfoot>
+                        <tr>
+                          <td className="px-3 py-1.5"></td>
+                          <td className="px-3 py-1.5"></td>
+                          <td className="px-3 py-1.5 text-right w-1/5">Subtotal:</td>
+                          <td className="px-3 py-1.5 text-right w-1/5">$ {invoiceTotals.subtotal.toFixed(2)}</td>
+                        </tr>
+                        <tr>
+                          <td className="px-3 py-1.5"></td>
+                          <td className="px-3 py-1.5"></td>
+                          <td className="px-3 py-1.5 text-right w-1/5">Tax (8%):</td>
+                          <td className="px-3 py-1.5 text-right w-1/5">$ {invoiceTotals.tax.toFixed(2)}</td>
+                        </tr>
+                        <tr className="border-t">
+                          <td className="px-3 py-1.5"></td>
+                          <td className="px-3 py-1.5"></td>
+                          <td className="px-3 py-1.5 text-right font-semibold text-blue-700 w-1/5">Total Amount:</td>
+                          <td className="px-3 py-1.5 text-right font-semibold text-blue-700 w-1/5">$ {invoiceTotals.total.toFixed(2)}</td>
+                        </tr>
+                      </tfoot>
                     </table>
-                  </div>
-                  <div className="p-3 bg-gray-50 border-t">
-                    {(() => {
-                      const subtotal = selectedInvoice.totalAmount;
-                      const tax = Math.round(subtotal * 0.08 * 100) / 100;
-                      const total = subtotal + tax;
-                      return (
-                        <div className="ml-auto w-full max-w-xs space-y-1">
-                          <div className="flex justify-between text-sm text-gray-600">
-                            <span>Subtotal:</span>
-                            <span>$ {subtotal.toFixed(2)}</span>
-                          </div>
-                          <div className="flex justify-between text-sm text-gray-600">
-                            <span>Tax (8%):</span>
-                            <span>$ {tax.toFixed(2)}</span>
-                          </div>
-                          <div className="flex justify-between text-lg font-semibold text-blue-700 pt-1">
-                            <span>Total Amount Due:</span>
-                            <span>$ {total.toFixed(2)}</span>
-                          </div>
-                        </div>
-                      );
-                    })()}
                   </div>
                 </div>
 
