@@ -5,6 +5,7 @@ import { ComparisonProvider } from "../context/ComparisonContext";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import AppRoutes from "./AppRoutes";
+import ChatWidget from "../components/ChatWidget";
 
 export default function AppLayout() {
   return (
@@ -20,6 +21,8 @@ export default function AppLayout() {
                 <AppRoutes />
               </div>
             </main>
+
+            <ChatWidget />
           </div>
         </ComparisonProvider>
       </CartProvider>

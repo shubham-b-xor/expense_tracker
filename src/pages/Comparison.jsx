@@ -10,6 +10,7 @@ import Card from "../components/ui/Card";
 import SummaryCard from "../components/SummaryCard";
 import LoadingOverlay from "../components/ui/LoadingOverlay";
 import { createOrder, fetchProducts, fetchVendors } from "../services/api";
+import { getVendorRecommendation } from "../services/openrouter";
 
 export default function Comparison() {
   const navigate = useNavigate();
@@ -26,6 +27,8 @@ export default function Comparison() {
   const [products, setProducts] = useState([]);
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [aiLoadingFor, setAiLoadingFor] = useState(null);
+  const [aiRecommendations, setAiRecommendations] = useState({});
 
   useEffect(() => {
     let active = true;
@@ -100,6 +103,24 @@ export default function Comparison() {
 
   const allVendorsSelected = () =>
     comparisonItems.every((item) => item.selectedVendorId);
+
+  const promptAIRecommendation = async (product, productVendors, productId) => {
+    setAiLoadingFor(productId);
+    try {
+      const response = await getVendorRecommendation({
+        product,
+        vendors: productVendors,
+      });
+      setAiRecommendations((prev) => ({
+        ...prev,
+        [productId]: response || "No recommendation available.",
+      }));
+    } catch (err) {
+      toast.error(err?.message || "AI recommendation failed. Please try again.");
+    } finally {
+      setAiLoadingFor(null);
+    }
+  };
 
   const handleProceed = async () => {
     if (!allVendorsSelected()) return;
@@ -234,6 +255,31 @@ export default function Comparison() {
                       })}
                     </tbody>
                   </table>
+                </div>
+
+                <div className="mt-4 flex flex-col gap-3">
+                  <button
+                    type="button"
+                    className="inline-flex items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={() => promptAIRecommendation(product, productVendors, item.productId)}
+                    disabled={aiLoadingFor !== null && aiLoadingFor !== item.productId}
+                  >
+                    {aiLoadingFor === item.productId ? (
+                      <>
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                        Thinking...
+                      </>
+                    ) : (
+                      "AI Assist"
+                    )}
+                  </button>
+
+                  {aiRecommendations[item.productId] ? (
+                    <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700 whitespace-pre-line">
+                      <p className="font-medium text-gray-800 mb-2">AI Recommendation</p>
+                      <p>{aiRecommendations[item.productId]}</p>
+                    </div>
+                  ) : null}
                 </div>
               </Card>
             );
