@@ -30,7 +30,7 @@ export default function ChatWidget() {
           <ChatPanel
             showHeader={false}
             title="Assistant"
-            subtitle="Ask predefined FAQ questions."
+            subtitle="Ask about products and vendors using live data."
             onClose={() => setOpen(false)}
           />
         </div>

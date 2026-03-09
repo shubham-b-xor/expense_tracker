@@ -1,5 +1,5 @@
 import axios from "axios";
-import staticQa from "../data/static_qa.json";
+import { getChatbotAnswer } from "./openrouter";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api",
@@ -49,28 +49,16 @@ export async function fetchDashboardMetrics() {
 }
 
 export async function sendChatMessage(message, history = []) {
-  void history;
-  const normalize = (text) => text.trim().toLowerCase().replace(/\s+/g, " ");
-  const userText = normalize(message || "");
-
-  const exactMatch = staticQa.find(
-    (item) => normalize(item.question || "") === userText
-  );
-  if (exactMatch?.answer) {
-    return { reply: exactMatch.answer, actions: [] };
-  }
-
-  const relaxedMatch = staticQa.find((item) => {
-    const question = normalize(item.question || "");
-    return question && (userText.includes(question) || question.includes(userText));
+  const [products, vendors] = await Promise.all([fetchProducts(), fetchVendors()]);
+  const reply = await getChatbotAnswer({
+    message,
+    history,
+    products: products || [],
+    vendors: vendors || [],
   });
-  if (relaxedMatch?.answer) {
-    return { reply: relaxedMatch.answer, actions: [] };
-  }
 
   return {
-    reply:
-      "I can answer only predefined FAQ questions right now. Please ask one of the questions configured in static_qa.json.",
+    reply: reply || "I couldn't generate a response. Please try again.",
     actions: [],
   };
 }

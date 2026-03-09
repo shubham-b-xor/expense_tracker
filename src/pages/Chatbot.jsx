@@ -21,7 +21,7 @@ export default function Chatbot() {
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      text: "Hello! I'm the Flowserve assistant.",
+      text: "Hello! I'm the Flowserve assistant. Ask me about products and vendors.",
       isTyping: false,
     },
   ]);
@@ -117,7 +117,7 @@ export default function Chatbot() {
       <header className="page-header">
         <h1 className="page-title">AI Assistant</h1>
         <p className="page-subtitle">
-          Ask predefined FAQ questions from local JSON data.
+          Ask questions about products and vendors from your live procurement data.
         </p>
       </header>
 
@@ -139,7 +139,7 @@ export default function Chatbot() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Ask a predefined FAQ question..."
+            placeholder="Ask about products, vendors, pricing, stock, delivery..."
           />
           <Button onClick={onSend} disabled={loading || !input.trim()}>
             {loading ? "Sending..." : "Send"}

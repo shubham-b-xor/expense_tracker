@@ -6,14 +6,14 @@ import { sendChatMessage } from "../services/api";
 
 export default function ChatPanel({
   title = "AI Assistant",
-  subtitle = "Ask predefined FAQ questions.",
+  subtitle = "Ask about products and vendors using live data.",
   showHeader = true,
   onClose,
 }) {
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      text: "Hello! I'm the Flowserve assistant.",
+      text: "Hello! I'm the Flowserve assistant. Ask me about products and vendors.",
       isTyping: false,
     },
   ]);
@@ -147,7 +147,7 @@ export default function ChatPanel({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Ask a predefined FAQ question..."
+          placeholder="Ask about products, vendors, pricing, stock, delivery..."
         />
         <Button
           onClick={onSend}
