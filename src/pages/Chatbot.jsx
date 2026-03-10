@@ -4,14 +4,24 @@ import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
 import { sendChatMessage } from "../services/api";
 
+function renderFormattedText(text) {
+  const parts = String(text || "").split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    return <span key={index}>{part}</span>;
+  });
+}
+
 function ChatMessage({ role, text, isTyping }) {
   const isUser = role === "user";
   return (
     <div className={`chat-message ${isUser ? "chat-user" : "chat-assistant"}`}>
       <div className="chat-role">{isUser ? "You" : "Assistant"}</div>
       <div className="chat-text">
-        {text}
-        {isTyping && <span className="chat-typing">▌</span>}
+        {renderFormattedText(text)}
+        {isTyping && <span className="chat-typing">|</span>}
       </div>
     </div>
   );
@@ -39,7 +49,7 @@ export default function Chatbot() {
   }, [messages]);
 
   const simulateTyping = (messageIndex, fullText) => {
-    const typingSpeed = 24; // ms per character
+    const typingSpeed = 24;
     let current = "";
 
     const frame = () => {
@@ -73,7 +83,6 @@ export default function Chatbot() {
     setInput("");
     setLoading(true);
 
-    // Add user message + placeholder assistant message in a single update.
     let placeholderIndex = 0;
     setMessages((prev) => {
       const next = [

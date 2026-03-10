@@ -31,13 +31,32 @@ export default function OrdersSummary() {
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
   useEffect(() => {
+    setVendorFilter(isVendor ? "" : "All");
+    setOrders([]);
+    setSelectedOrderId(null);
+  }, [isVendor]);
+
+  useEffect(() => {
     let active = true;
     (async () => {
       try {
         setLoading(true);
-        // build query params for the API; vendorFilter is included when set
         const params = {};
-        if (vendorFilter && vendorFilter !== "All") {
+        if (isVendor) {
+          if (!vendorFilter) {
+            const [productsData, vendorsData] = await Promise.all([
+              fetchProducts(),
+              fetchVendors(),
+            ]);
+            if (active) {
+              setOrders([]);
+              setProducts(productsData || []);
+              setVendors(vendorsData || []);
+            }
+            return;
+          }
+          params.vendor = vendorFilter;
+        } else if (vendorFilter && vendorFilter !== "All") {
           params.vendor = vendorFilter;
         }
 
@@ -57,7 +76,6 @@ export default function OrdersSummary() {
     return () => {
       active = false;
     };
-  // re-run when vendor role or filter changes so we fetch appropriate data again
   }, [isVendor, vendorFilter]);
 
   const vendorNameById = useMemo(
@@ -73,6 +91,14 @@ export default function OrdersSummary() {
     () => Array.from(new Set(vendors.map((v) => v.vendorName))),
     [vendors]
   );
+
+  useEffect(() => {
+    if (!isVendor) return;
+    if (vendorFilter) return;
+    if (vendorOptions.length > 0) {
+      setVendorFilter(vendorOptions[0]);
+    }
+  }, [isVendor, vendorFilter, vendorOptions]);
 
   const statusOptions = useMemo(
     () => ["All", ...Array.from(new Set(orders.map((o) => o.status)))],
@@ -171,12 +197,24 @@ export default function OrdersSummary() {
             value={vendorFilter}
             onChange={(e) => setVendorFilter(e.target.value)}
           >
-            {isVendor ? <option value="">Select Your Vendor</option> : <option value="All">Vendor: All</option>}
-            {vendorOptions.map((name) => (
-              <option key={name} value={name}>
-                Vendor: {name}
-              </option>
-            ))}
+            {isVendor ? (
+              <>
+                {vendorOptions.map((name) => (
+                  <option key={name} value={name}>
+                    Vendor: {name}
+                  </option>
+                ))}
+              </>
+            ) : (
+              <>
+                <option value="All">Vendor: All</option>
+                {vendorOptions.map((name) => (
+                  <option key={name} value={name}>
+                    Vendor: {name}
+                  </option>
+                ))}
+              </>
+            )}
           </select>
 
           <input

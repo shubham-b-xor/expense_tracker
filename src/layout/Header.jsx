@@ -1,13 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShoppingCart } from "lucide-react";
 import useAuth from "../hooks/useAuth";
 import useCart from "../hooks/useCart";
 import CartDrawer from "../components/CartDrawer";
+import { fetchVendors } from "../services/api";
 
 export default function Header() {
-  const { role, setRole, roles } = useAuth();
+  const { role, setRole, roles, isVendor, vendorName, setVendorName } = useAuth();
   const { getCartCount } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isVendor || vendorName) return;
+    let active = true;
+    (async () => {
+      try {
+        const vendors = await fetchVendors();
+        if (!active) return;
+        const firstVendorName = vendors?.[0]?.vendorName || "";
+        if (firstVendorName) setVendorName(firstVendorName);
+      } catch {
+        // keep empty vendorName if vendor list fails
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isVendor, vendorName, setVendorName]);
 
   return (
     <>

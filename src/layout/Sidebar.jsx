@@ -50,7 +50,7 @@ export default function Sidebar() {
           </NavLink>
         )}
 
-        {isApprover && (
+        {(isApprover || isVendor) && (
           <NavLink to="/invoices" className={navClass}>
             <ReceiptText size={18} />
             Invoices

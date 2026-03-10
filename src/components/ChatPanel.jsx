@@ -4,6 +4,16 @@ import Button from "./ui/Button";
 import Input from "./ui/Input";
 import { sendChatMessage } from "../services/api";
 
+function renderFormattedText(text) {
+  const parts = String(text || "").split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    return <span key={index}>{part}</span>;
+  });
+}
+
 export default function ChatPanel({
   title = "AI Assistant",
   subtitle = "Ask about products and vendors using live data.",
@@ -31,7 +41,7 @@ export default function ChatPanel({
   }, [messages]);
 
   const simulateTyping = (messageIndex, fullText) => {
-    const typingSpeed = 24; // ms per character
+    const typingSpeed = 24;
     let current = "";
 
     const frame = () => {
@@ -135,8 +145,8 @@ export default function ChatPanel({
             >
               <div className="chat-role">{message.role === "user" ? "You" : "Assistant"}</div>
               <div className="chat-text">
-                {message.text}
-                {message.isTyping && <span className="chat-typing">▌</span>}
+                {renderFormattedText(message.text)}
+                {message.isTyping && <span className="chat-typing">|</span>}
               </div>
             </div>
           ))}

@@ -8,10 +8,21 @@ export function AuthProvider({ children }) {
     const savedRole = localStorage.getItem("procurement_role");
     return VALID_ROLES.includes(savedRole) ? savedRole : "approver";
   });
+  const [vendorName, setVendorName] = useState(() => {
+    return localStorage.getItem("procurement_vendor_name") || "";
+  });
 
   useEffect(() => {
     localStorage.setItem("procurement_role", role);
   }, [role]);
+
+  useEffect(() => {
+    if (vendorName) {
+      localStorage.setItem("procurement_vendor_name", vendorName);
+      return;
+    }
+    localStorage.removeItem("procurement_vendor_name");
+  }, [vendorName]);
 
   const roles = [
     { label: "Product Manager", value: "product_manager" },
@@ -24,6 +35,8 @@ export function AuthProvider({ children }) {
       value={{
         role,
         setRole,
+        vendorName,
+        setVendorName,
         roles,
       }}
     >

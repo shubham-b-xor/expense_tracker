@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { Loader2, Sparkles } from "lucide-react";
 
 import useCart from "../hooks/useCart";
 import useComparison from "../hooks/useComparison";
@@ -207,9 +208,25 @@ export default function Comparison() {
 
             return (
               <Card key={item.productId}>
-                <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                  {product?.name || `Product #${item.productId}`}
-                </h3>
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <h3 className="text-lg font-semibold text-gray-800">
+                    {product?.name || `Product #${item.productId}`}
+                  </h3>
+                  <button
+                    type="button"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+                    onClick={() => promptAIRecommendation(product, productVendors, item.productId)}
+                    disabled={aiLoadingFor !== null && aiLoadingFor !== item.productId}
+                    aria-label="AI Assist"
+                    title="AI Assist"
+                  >
+                    {aiLoadingFor === item.productId ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-gray-600">
@@ -257,30 +274,12 @@ export default function Comparison() {
                   </table>
                 </div>
 
-                <div className="mt-4 flex flex-col gap-3">
-                  <button
-                    type="button"
-                    className="inline-flex items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
-                    onClick={() => promptAIRecommendation(product, productVendors, item.productId)}
-                    disabled={aiLoadingFor !== null && aiLoadingFor !== item.productId}
-                  >
-                    {aiLoadingFor === item.productId ? (
-                      <>
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                        Thinking...
-                      </>
-                    ) : (
-                      "AI Assist"
-                    )}
-                  </button>
-
-                  {aiRecommendations[item.productId] ? (
-                    <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700 whitespace-pre-line">
-                      <p className="font-medium text-gray-800 mb-2">AI Recommendation</p>
-                      <p>{aiRecommendations[item.productId]}</p>
-                    </div>
-                  ) : null}
-                </div>
+                {aiRecommendations[item.productId] ? (
+                  <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700 whitespace-pre-line">
+                    <p className="font-medium text-gray-800 mb-2">AI Recommendation</p>
+                    <p>{aiRecommendations[item.productId]}</p>
+                  </div>
+                ) : null}
               </Card>
             );
           })}

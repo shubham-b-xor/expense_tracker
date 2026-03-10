@@ -49,7 +49,7 @@ function AppRoutes() {
       <Route
         path="/invoices"
         element={
-          <ProtectedRoute allowedRoles={["approver"]}>
+          <ProtectedRoute allowedRoles={["approver", "vendor"]}>
             <Invoices />
           </ProtectedRoute>
         }

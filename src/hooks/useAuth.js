@@ -8,7 +8,7 @@ export default function useAuth() {
     throw new Error("useAuth must be used within AuthProvider");
   }
 
-  const { role, setRole, roles } = context;
+  const { role, setRole, vendorName, setVendorName, roles } = context;
 
   const isProductManager = role === "product_manager";
   const isApprover = role === "approver";
@@ -17,6 +17,8 @@ export default function useAuth() {
   return {
     role,
     setRole,
+    vendorName,
+    setVendorName,
     roles,
     isProductManager,
     isApprover,

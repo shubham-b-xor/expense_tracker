@@ -5,7 +5,8 @@ import { jsPDF } from "jspdf";
 import { toast } from "react-toastify";
 import Card from "../components/ui/Card";
 import LoadingOverlay from "../components/ui/LoadingOverlay";
-import { fetchInvoices } from "../services/api";
+import { fetchInvoices, fetchVendors } from "../services/api";
+import useAuth from "../hooks/useAuth";
 
 const COMPANY_INFO = {
   name: "FlowVerse Procurement",
@@ -38,21 +39,55 @@ function fmt(value) {
 }
 
 export default function Invoices() {
+  const { isVendor } = useAuth();
   const [invoices, setInvoices] = useState([]);
+  const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("All");
-  const [vendorFilter, setVendorFilter] = useState("All");
+  const [vendorFilter, setVendorFilter] = useState(isVendor ? "" : "All");
   const [invoiceQuery, setInvoiceQuery] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [selectedInvoice, setSelectedInvoice] = useState(null);
 
   useEffect(() => {
+    setVendorFilter(isVendor ? "" : "All");
+    setInvoices([]);
+    setSelectedInvoice(null);
+  }, [isVendor]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const vendorData = await fetchVendors();
+        if (!active) return;
+        setVendors(vendorData || []);
+      } catch {
+        if (active) setVendors([]);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
     (async () => {
       try {
         setLoading(true);
-        const data = await fetchInvoices();
+        const params = {};
+        if (isVendor) {
+          if (!vendorFilter) {
+            if (active) setInvoices([]);
+            return;
+          }
+          params.vendor = vendorFilter;
+        } else if (vendorFilter && vendorFilter !== "All") {
+          params.vendor = vendorFilter;
+        }
+        const data = await fetchInvoices(params);
         if (active) setInvoices(data || []);
       } catch {
         toast.error("Failed to load invoices");
@@ -63,12 +98,23 @@ export default function Invoices() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isVendor, vendorFilter]);
 
   const vendorOptions = useMemo(
-    () => ["All", ...Array.from(new Set(invoices.map((i) => i.vendorName)))],
-    [invoices]
+    () => {
+      const names = Array.from(new Set(vendors.map((v) => v.vendorName)));
+      return isVendor ? names : ["All", ...names];
+    },
+    [vendors, isVendor]
   );
+
+  useEffect(() => {
+    if (!isVendor) return;
+    if (vendorFilter) return;
+    if (vendorOptions.length > 0) {
+      setVendorFilter(vendorOptions[0]);
+    }
+  }, [isVendor, vendorFilter, vendorOptions]);
 
   const filteredInvoices = useMemo(() => {
     return invoices.filter((invoice) => {
@@ -280,11 +326,19 @@ export default function Invoices() {
             value={vendorFilter}
             onChange={(e) => setVendorFilter(e.target.value)}
           >
-            {vendorOptions.map((v) => (
-              <option key={v} value={v}>
-                Vendor: {v}
-              </option>
-            ))}
+            {isVendor ? (
+              vendorOptions.map((v) => (
+                <option key={v} value={v}>
+                  Vendor: {v}
+                </option>
+              ))
+            ) : (
+              vendorOptions.map((v) => (
+                <option key={v} value={v}>
+                  Vendor: {v}
+                </option>
+              ))
+            )}
           </select>
 
           <input
