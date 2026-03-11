@@ -19,7 +19,7 @@ export default function Sidebar() {
 
   return (
     <aside className="sidebar sticky top-0 h-screen flex-shrink-0">
-      <div className="sidebar-title">Procurement</div>
+      <div className="sidebar-title">Procurement Portal</div>
 
       <nav className="space-y-2">
         {isApprover && (

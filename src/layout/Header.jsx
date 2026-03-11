@@ -51,7 +51,7 @@ export default function Header() {
             ))}
           </select>
 
-          <div
+          {role === "product_manager" ? <div
             className="relative cursor-pointer transition hover:scale-105"
             onClick={() => setIsCartOpen(true)}
           >
@@ -61,7 +61,9 @@ export default function Header() {
                 {getCartCount()}
               </span>
             )}
-          </div>
+          </div> : null}
+
+
         </div>
       </div>
 
