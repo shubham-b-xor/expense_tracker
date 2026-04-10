@@ -4,6 +4,7 @@ export default function StatusBadge({ status }) {
   const map = {
     Pending: "yellow",
     Approved: "green",
+    Accepted: "green",
     Rejected: "red",
     Completed: "blue",
   };

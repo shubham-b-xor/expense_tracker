@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Package,
@@ -6,16 +7,33 @@ import {
   CheckCircle,
   ClipboardList,
   ReceiptText,
+  Truck,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  LucideNotepadText,
+  LucideNotepadTextDashed,
+  CheckIcon,
+  LucideCheckCheck,
 } from "lucide-react";
 import useAuth from "../hooks/useAuth";
 
 export default function Sidebar() {
   const { isProductManager, isApprover, isVendor } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [shipmentExpanded, setShipmentExpanded] = useState(
+    location.pathname.startsWith("/shipments") || location.pathname.startsWith("/grn")
+  );
 
   const navClass = ({ isActive }) =>
     isActive
       ? "sidebar-link sidebar-link-active"
       : "sidebar-link";
+
+  const isShipmentActive = location.pathname === "/shipments";
+  const isGrnActive = location.pathname === "/grn" || location.pathname.startsWith("/grn/");
+  const isThreeWayMatchActive = location.pathname.startsWith("/shipments/") && location.pathname !== "/shipments";
 
   return (
     <aside className="sidebar sticky top-0 h-screen flex-shrink-0">
@@ -62,6 +80,55 @@ export default function Sidebar() {
             <ClipboardList size={18} />
             Order Summary
           </NavLink>
+        )}
+
+        {isApprover && (
+          <div className="space-y-1">
+            <button
+              onClick={() => setShipmentExpanded(!shipmentExpanded)}
+              className={`sidebar-link w-full flex items-center gap-3 px-4 py-3 ${
+                isShipmentActive || isGrnActive || isThreeWayMatchActive
+                  ? "sidebar-link-active"
+                  : ""
+              }`}
+            >
+              <Truck size={18} />
+              <span>Shipment</span>
+              <span className="ml-auto">
+                {shipmentExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+              </span>
+            </button>
+
+            {shipmentExpanded && (
+              <div className="relative space-y-1">
+                {/* GRN Subtab */}
+                <div className="relative pl-4">
+                  <button
+                    onClick={() => navigate("/grn")}
+                    className={`sidebar-link flex items-center gap-3 px-4 py-3 w-full ${
+                      isGrnActive ? "sidebar-link-active" : ""
+                    }`}
+                  >
+                    <LucideNotepadText size={16} />
+                    <span>GRN</span>
+                  </button>
+                </div>
+
+                {/* 3 Way Match Subtab */}
+                <div className="relative pl-4">
+                  <button
+                    onClick={() => navigate("/shipments")}
+                    className={`sidebar-link flex items-center gap-3 px-4 py-3 w-full ${
+                      isShipmentActive ? "sidebar-link-active" : ""
+                    }`}
+                  >
+                    <LucideCheckCheck size={16} />
+                    <span>3 Way Match</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </nav>
     </aside>

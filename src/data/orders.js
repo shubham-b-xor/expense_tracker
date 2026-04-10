@@ -2,10 +2,10 @@ const orders = [
   {
     id: 9101,
     createdAt: "2026-02-03T09:20:00Z",
-    status: "Approved",
+    status: "Completed",
     expectedDeliveryDate: "2026-02-13T00:00:00Z",
     destination: "Germany",
-    approverComment: "Strategic pump replacement approved for Q1.",
+    approverComment: "Strategic pump replacement confirmed and completed.",
     decisionAt: "2026-02-04T11:00:00Z",
     items: [
       { productId: 1, vendorId: 101, quantity: 2, total: 244 },
@@ -46,10 +46,10 @@ const orders = [
   {
     id: 9105,
     createdAt: "2026-02-10T10:12:00Z",
-    status: "Approved",
+    status: "Completed",
     expectedDeliveryDate: "2026-02-21T00:00:00Z",
     destination: "UAE",
-    approverComment: "Core plant maintenance package approved.",
+    approverComment: "Core plant maintenance package completed.",
     decisionAt: "2026-02-11T09:00:00Z",
     items: [
       { productId: 4, vendorId: 401, quantity: 4, total: 384 },
@@ -78,10 +78,10 @@ const orders = [
   {
     id: 9108,
     createdAt: "2026-02-14T09:30:00Z",
-    status: "Approved",
+    status: "Completed",
     expectedDeliveryDate: "2026-02-24T00:00:00Z",
     destination: "Germany",
-    approverComment: "Approved for new production line setup.",
+    approverComment: "New production line setup order completed.",
     decisionAt: "2026-02-14T12:00:00Z",
     items: [
       { productId: 1, vendorId: 103, quantity: 1, total: 127 },
@@ -116,10 +116,10 @@ const orders = [
   {
     id: 9111,
     createdAt: "2026-02-20T15:22:00Z",
-    status: "Approved",
+    status: "Completed",
     expectedDeliveryDate: "2026-03-01T00:00:00Z",
     destination: "Brazil",
-    approverComment: "Long lead hardware approved to avoid downtime.",
+    approverComment: "Long lead hardware delivery completed.",
     decisionAt: "2026-02-21T10:10:00Z",
     items: [
       { productId: 4, vendorId: 402, quantity: 7, total: 693 },

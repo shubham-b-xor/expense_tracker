@@ -23,6 +23,26 @@ export async function fetchOrders(params = {}) {
   return unwrap(res);
 }
 
+export async function fetchGrns() {
+  const res = await api.get("/grns");
+  return unwrap(res);
+}
+
+export async function fetchShipments(params = {}) {
+  const res = await api.get("/shipments", { params });
+  return unwrap(res);
+}
+
+export async function fetchShipment(shipmentId) {
+  const res = await api.get(`/shipments/${shipmentId}`);
+  return unwrap(res);
+}
+
+export async function updateShipmentStatus(shipmentId, payload) {
+  const res = await api.patch(`/shipments/${shipmentId}`, payload);
+  return unwrap(res);
+}
+
 export async function createOrder(payload) {
   const res = await api.post("/orders", payload);
   return res.data;
@@ -35,7 +55,7 @@ export async function fetchPendingApprovals() {
 
 export async function updateApproval(orderId, payload) {
   const res = await api.patch(`/approvals/${orderId}`, payload);
-  return res.data;
+  return unwrap(res);
 }
 
 export async function fetchInvoices(params = {}) {
@@ -61,6 +81,11 @@ export async function sendChatMessage(message, history = []) {
     reply: reply || "I couldn't generate a response. Please try again.",
     actions: [],
   };
+}
+
+export async function saveGrnReceipt(grnId, items) {
+  const res = await api.post(`/grns/${grnId}/receipt`, { grnId, items });
+  return unwrap(res);
 }
 
 export default api;

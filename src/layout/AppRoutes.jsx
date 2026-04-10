@@ -5,6 +5,9 @@ import Approvals from "../pages/Approvals";
 import OrdersSummary from "../pages/OrdersSummary";
 import Dashboard from "../pages/Dashboard";
 import Invoices from "../pages/Invoices";
+import Shipment from "../pages/Shipment";
+import ThreeWayMatch from "../pages/ThreeWayMatch";
+import GRN from "../pages/GRN";
 import ProtectedRoute from "./ProtectedRoute";
 
 function AppRoutes() {
@@ -58,6 +61,29 @@ function AppRoutes() {
       <Route
         path="/orders"
         element={<OrdersSummary />}
+      />
+
+      <Route
+        path="/shipments"
+        element={
+          <ProtectedRoute allowedRoles={["approver"]}>
+            <Shipment />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/shipments/:shipmentId"
+        element={
+          <ProtectedRoute allowedRoles={["approver"]}>
+            <ThreeWayMatch />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/grn"
+        element={<GRN />}
       />
 
       <Route path="*" element={<Dashboard />} />
